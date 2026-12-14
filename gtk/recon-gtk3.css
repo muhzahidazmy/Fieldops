@@ -1,0 +1,67 @@
+/* Fieldops · RECON theme: dark GTK colours. Managed by Fieldops; switched with the shell theme. */
+@define-color accent_color #B8F35A;
+@define-color accent_bg_color #B8F35A;
+@define-color accent_fg_color #0A0C0B;
+@define-color destructive_color #FF4D4D;
+@define-color destructive_bg_color #FF4D4D;
+@define-color destructive_fg_color #0A0C0B;
+@define-color success_color #B8F35A;
+@define-color success_bg_color #B8F35A;
+@define-color success_fg_color #0A0C0B;
+@define-color warning_color #FFB020;
+@define-color warning_bg_color #FFB020;
+@define-color warning_fg_color #0A0C0B;
+@define-color error_color #FF4D4D;
+@define-color error_bg_color #FF4D4D;
+@define-color error_fg_color #0A0C0B;
+@define-color window_bg_color #121614;
+@define-color window_fg_color #D7DED9;
+@define-color view_bg_color #0A0C0B;
+@define-color view_fg_color #D7DED9;
+@define-color headerbar_bg_color #121614;
+@define-color headerbar_fg_color #D7DED9;
+@define-color headerbar_border_color #2A332E;
+@define-color headerbar_backdrop_color #0E1110;
+@define-color headerbar_shade_color rgba(0,0,0,0.36);
+@define-color headerbar_darker_shade_color rgba(0,0,0,0.9);
+@define-color sidebar_bg_color #0E1110;
+@define-color sidebar_fg_color #D7DED9;
+@define-color sidebar_backdrop_color #0E1110;
+@define-color sidebar_border_color #2A332E;
+@define-color sidebar_shade_color rgba(0,0,0,0.36);
+@define-color secondary_sidebar_bg_color #0A0C0B;
+@define-color secondary_sidebar_fg_color #D7DED9;
+@define-color secondary_sidebar_backdrop_color #0E1110;
+@define-color card_bg_color #1B211E;
+@define-color card_fg_color #D7DED9;
+@define-color card_shade_color rgba(0,0,0,0.36);
+@define-color popover_bg_color #1B211E;
+@define-color popover_fg_color #D7DED9;
+@define-color popover_shade_color rgba(0,0,0,0.5);
+@define-color dialog_bg_color #121614;
+@define-color dialog_fg_color #D7DED9;
+@define-color thumbnail_bg_color #1B211E;
+@define-color thumbnail_fg_color #D7DED9;
+@define-color shade_color rgba(0,0,0,0.36);
+@define-color scrollbar_outline_color rgba(0,0,0,0.5);
+@define-color theme_bg_color #121614;
+@define-color theme_fg_color #D7DED9;
+@define-color theme_base_color #0A0C0B;
+@define-color theme_text_color #D7DED9;
+@define-color theme_selected_bg_color #B8F35A;
+@define-color theme_selected_fg_color #0A0C0B;
+@define-color theme_unfocused_bg_color #0E1110;
+@define-color theme_unfocused_fg_color #8A978F;
+@define-color insensitive_fg_color #8A978F;
+@define-color borders #2A332E;
+@define-color unfocused_borders #2A332E;
+
+button:focus, entry:focus, spinbutton:focus, combobox:focus, checkbutton:focus, scale:focus {
+  outline: 1px solid @accent_bg_color;
+  outline-offset: 1px;
+}
+menu, popover.background { background-color: @popover_bg_color; color: @popover_fg_color; }
+menuitem:hover, modelbutton:hover { background-color: alpha(@accent_bg_color, 0.18); }
+entry selection, textview text selection, treeview.view:selected, iconview.view:selected {
+  background-color: @theme_selected_bg_color; color: @theme_selected_fg_color;
+}

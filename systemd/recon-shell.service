@@ -1,0 +1,14 @@
+[Unit]
+Description=RECON pentester shell (bar, control center, notifications)
+PartOf=graphical-session.target
+After=graphical-session.target
+Conflicts=veil-shell.service permen-shell.service macshell-niri.service dms.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/qs -c recon
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=niri.service

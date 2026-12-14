@@ -1,0 +1,23 @@
+/* Fieldops · RECON theme: Firefox internal pages (new tab, home, blank). Websites are left alone. */
+@-moz-document url("about:newtab"), url("about:home"), url("about:privatebrowsing") {
+  :root, body {
+    --newtab-background-color: #0A0C0B !important;
+    --newtab-background-color-secondary: #121614 !important;
+    --newtab-text-primary-color: #D7DED9 !important;
+    --newtab-text-secondary-color: #8A978F !important;
+    --newtab-primary-action-background: #B8F35A !important;
+    --newtab-element-hover-color: #1B211E !important;
+    --newtab-border-color: #2A332E !important;
+    --newtab-search-icon-color: #B8F35A !important;
+    --newtab-search-wordmark-color: #F0F4F1 !important;
+    background-color: #0A0C0B !important;
+  }
+  .search-handoff-button, .search-inner-wrapper input {
+    background-color: #121614 !important; color: #D7DED9 !important;
+    border: 1px solid #2A332E !important; border-radius: 4px !important;
+  }
+  .top-site-outer .tile { border-radius: 4px !important; background-color: #121614 !important; }
+}
+@-moz-document url("about:blank") {
+  html, body { background-color: #0A0C0B !important; }
+}

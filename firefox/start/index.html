@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="id" data-theme="recon">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>recon</title>
+<meta name="color-scheme" content="dark">
+<!-- Fieldops · RECON theme start page. Local only: no fonts, scripts or images are fetched from the network.
+     Engagement state comes from state.js, rewritten by the RECON shell (Ops.qml) when it changes. -->
+<script src="state.js"></script>
+<style>
+:root {
+  --r: 4px;
+  --bg: #0A0C0B; --frame: #0E1110; --panel: #121614; --panel2: #1B211E; --line: #2A332E;
+  --dim: #74827A; --muted: #8A978F; --fg: #D7DED9; --hi: #F0F4F1;
+  --accent: #B8F35A; --on-accent: #0A0C0B; --danger: #FF4D4D; --net: #6FD3FF; --warn: #F5C451;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+[data-theme="redacted"] {
+  --r: 0px;
+  --bg: #141110; --frame: #191514; --panel: #1E1A18; --panel2: #2A2421; --line: #3A322E;
+  --dim: #8C8378; --muted: #A69D90; --fg: #E8E2D6; --hi: #F6F1E7;
+  --accent: #E5322D; --on-accent: #F6F1E7; --danger: #E5322D; --net: #E8E2D6; --warn: #E8A33D;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg); color: var(--fg); font: 13px/1.5 var(--mono);
+  display: grid; grid-template-rows: auto 1fr auto; min-height: 100vh; overflow-x: hidden;
+  transition: background-color .4s, color .4s;
+}
+/* RECON: faint targeting grid. REDACTED: paper-ish horizontal rules. */
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 48px 48px; opacity: .22;
+  mask-image: radial-gradient(ellipse at 50% 40%, #000 0%, transparent 75%);
+}
+[data-theme="redacted"] body::before {
+  background-image: linear-gradient(var(--line) 1px, transparent 1px);
+  background-size: 100% 28px; opacity: .25;
+}
+body > * { position: relative; z-index: 1; }
+a { color: inherit; text-decoration: none; }
+::selection { background: var(--accent); color: var(--on-accent); }
+
+/* ---------- top strip ---------- */
+header {
+  display: flex; align-items: center; gap: 16px; padding: 10px 20px;
+  border-bottom: 1px solid var(--line); font-size: 12px; color: var(--muted);
+}
+.brand { color: var(--accent); font-weight: 700; letter-spacing: .12em; }
+.who { color: var(--fg); }
+header .sp { flex: 1; }
+.pill { display: inline-flex; align-items: center; gap: 7px; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--danger); }
+[data-theme="redacted"] .dot { border-radius: 0; }
+.vpn-up .dot { background: var(--accent); box-shadow: 0 0 0 0 var(--accent); animation: ping 2s infinite; }
+@keyframes ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent); } 100% { box-shadow: 0 0 0 7px transparent; } }
+.stamp { display: none; }
+[data-theme="redacted"] .stamp {
+  display: inline-block; color: var(--accent); border: 1.5px solid var(--accent);
+  padding: 1px 10px; font-weight: 700; letter-spacing: .3em; font-size: 12px; transform: rotate(-2deg);
+}
+
+/* ---------- main ---------- */
+main { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 20px 24px; gap: 28px; }
+.clockwrap { position: relative; padding: 14px 34px 10px; text-align: center; }
+/* lock-on brackets around the clock (RECON) */
+.clockwrap::before, .clockwrap::after {
+  content: ""; position: absolute; width: 18px; height: 18px; border: 2px solid var(--accent);
+  animation: lock .9s cubic-bezier(.2,.8,.2,1) both;
+}
+.clockwrap::before { left: 0; top: 0; border-right: 0; border-bottom: 0; }
+.clockwrap::after { right: 0; bottom: 0; border-left: 0; border-top: 0; }
+@keyframes lock { from { opacity: 0; transform: scale(1.8); } to { opacity: 1; transform: none; } }
+[data-theme="redacted"] .clockwrap::before, [data-theme="redacted"] .clockwrap::after { display: none; }
+.clock { font-size: clamp(56px, 11vw, 112px); font-weight: 700; line-height: .95; letter-spacing: -.04em; color: var(--hi); font-variant-numeric: tabular-nums; }
+.clock .sec { font-size: .32em; color: var(--dim); letter-spacing: 0; margin-left: .3em; vertical-align: .9em; }
+.date { color: var(--muted); margin-top: 6px; }
+[data-theme="redacted"] .casefile { display: block; }
+.casefile { display: none; font-size: 12px; letter-spacing: .25em; color: var(--dim); margin-bottom: 8px; }
+
+/* prompt */
+form { width: min(720px, 100%); }
+.prompt {
+  display: flex; align-items: center; gap: 10px; padding: 0 16px; height: 50px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--r);
+  transition: border-color .15s, box-shadow .15s, background-color .15s;
+}
+.prompt:focus-within { background: var(--bg); border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
+.prompt .ps { color: var(--accent); font-weight: 700; font-size: 17px; }
+.prompt input {
+  flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--hi);
+  font: 15px var(--mono); caret-color: var(--accent);
+}
+.prompt input::placeholder { color: var(--dim); }
+.prompt kbd { color: var(--dim); border: 1px solid var(--line); border-radius: var(--r); padding: 0 6px; font: 12px var(--mono); }
+.hint { min-height: 22px; padding: 6px 4px 0; font-size: 12px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hint b { color: var(--accent); font-weight: 700; }
+.hint .to { color: var(--muted); }
+.cmds { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px; }
+.cmds button {
+  font: 12px var(--mono); color: var(--muted); background: none; cursor: pointer;
+  border: 1px solid var(--line); border-radius: var(--r); padding: 2px 8px;
+  transition: color .12s, border-color .12s, background-color .12s;
+}
+.cmds button:hover, .cmds button.on { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+
+/* engagement + link grid */
+.grid { width: min(980px, 100%); display: grid; grid-template-columns: 260px 1fr; gap: 14px; }
+@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+.card { background: color-mix(in srgb, var(--panel) 88%, transparent); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; animation: up .5s cubic-bezier(.2,.8,.2,1) both; }
+.card:nth-child(2) { animation-delay: .06s; }
+@keyframes up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.ct { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; letter-spacing: .18em; color: var(--dim); margin-bottom: 10px; }
+.ct > span:not(.tag) { letter-spacing: 0; }
+.ct .tag { color: var(--accent); font-weight: 700; }
+[data-theme="redacted"] .ct .tag { background: var(--fg); color: var(--bg); padding: 0 6px; }
+.op { font-size: 18px; font-weight: 700; color: var(--hi); word-break: break-all; }
+.op.none { color: var(--dim); font-weight: 400; font-size: 14px; }
+.kv { display: grid; grid-template-columns: 64px 1fr; gap: 4px 8px; margin-top: 12px; font-size: 12px; }
+.kv dt { color: var(--dim); }
+.kv dd { margin: 0; color: var(--fg); word-break: break-all; }
+.kv dd.tgt { color: var(--danger); font-weight: 700; font-size: 14px; }
+[data-theme="redacted"] .kv dd.tgt:not(:empty) { color: var(--bg); background: var(--fg); padding: 0 6px; justify-self: start; }
+.kv dd.off { color: var(--dim); }
+.kv dd.lh { color: var(--net); }
+.tgo { display: inline-block; margin-top: 12px; font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: var(--r); padding: 3px 9px; }
+.tgo:hover { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+.links { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 4px 18px; }
+.group h3 { margin: 0 0 4px; font-size: 12px; letter-spacing: .18em; color: var(--dim); font-weight: 400; }
+.group a { display: flex; gap: 8px; padding: 3px 6px; margin-inline: -6px; border-radius: var(--r); color: var(--fg); transition: background-color .12s, color .12s; }
+.group a .k { color: var(--dim); min-width: 14px; }
+.group a:hover, .group a:focus-visible { background: var(--panel2); color: var(--hi); outline: none; }
+.group a:hover .k { color: var(--accent); }
+
+footer { display: flex; gap: 18px; justify-content: center; padding: 10px 20px 14px; font-size: 12px; color: var(--dim); }
+footer kbd { color: var(--muted); font: inherit; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <span class="brand" id="brand">RECON</span>
+  <span class="who" id="who">operator</span>
+  <span class="stamp">EYES ONLY</span>
+  <span class="sp"></span>
+  <span class="pill" id="vpn"><span class="dot"></span><span id="vpnTxt">vpn down</span></span>
+  <span id="utc"></span>
+</header>
+
+<main>
+  <div class="clockwrap">
+    <div class="casefile" id="casefile">CASE FILE</div>
+    <div class="clock" id="clock">--:--</div>
+    <div class="date" id="date"></div>
+  </div>
+
+  <form id="f" autocomplete="off">
+    <label class="prompt">
+      <span class="ps" id="ps">❯</span>
+      <input id="q" placeholder="cari, buka url, atau perintah: crt example.com" spellcheck="false" autofocus>
+      <kbd>/</kbd>
+    </label>
+    <div class="hint" id="hint"></div>
+    <div class="cmds" id="cmds"></div>
+  </form>
+
+  <section class="grid">
+    <div class="card">
+      <div class="ct"><span class="tag" id="engTag">ENGAGEMENT</span><span id="engMeta"></span></div>
+      <div class="op none" id="op">tidak ada operasi</div>
+      <dl class="kv">
+        <dt>target</dt><dd class="tgt" id="tgt"></dd>
+        <dt>lhost</dt><dd class="lh" id="lhost"></dd>
+        <dt>iface</dt><dd id="iface"></dd>
+      </dl>
+      <a class="tgo" id="tgo" hidden>buka target ↗</a>
+    </div>
+    <div class="card">
+      <div class="ct"><span class="tag" id="refTag">ARSENAL</span><span>angka 1–9 saat kolom kosong</span></div>
+      <div class="links" id="links"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span><kbd>/</kbd> fokus</span><span><kbd>tab</kbd> lengkapi</span><span><kbd>esc</kbd> keluar</span><span id="ver"></span>
+</footer>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const enc = encodeURIComponent;
+
+// prefix commands: "crt example.com" → crt.sh. Plain text searches Google; anything URL-like is opened.
+const CMDS = [
+  ["g",    "google",      q => "https://www.google.com/search?q=" + enc(q)],
+  ["d",    "duckduckgo",  q => "https://duckduckgo.com/?q=" + enc(q)],
+  ["gh",   "github",      q => "https://github.com/search?type=code&q=" + enc(q)],
+  ["cve",  "nvd / cve",   q => /^cve-\d{4}-\d+$/i.test(q) ? "https://nvd.nist.gov/vuln/detail/" + q.toUpperCase() : "https://www.cve.org/CVERecord/SearchResults?query=" + enc(q)],
+  ["exp",  "exploit-db",  q => "https://www.exploit-db.com/search?q=" + enc(q)],
+  ["crt",  "crt.sh",      q => "https://crt.sh/?q=" + enc(q)],
+  ["sh",   "shodan",      q => "https://www.shodan.io/search?query=" + enc(q)],
+  ["ip",   "ipinfo",      q => "https://ipinfo.io/" + enc(q)],
+  ["gtfo", "gtfobins",    q => "https://gtfobins.github.io/gtfobins/" + enc(q.toLowerCase()) + "/"],
+  ["ht",   "hacktricks",  q => "https://book.hacktricks.wiki/en/index.html?search=" + enc(q)],
+  ["wb",   "wayback",     q => "https://web.archive.org/web/*/" + q],
+  ["tgt",  "buka target", q => targetUrl(q)],
+];
+const LINKS = [
+  ["RECON",   [["crt.sh", "https://crt.sh"], ["Shodan", "https://www.shodan.io"], ["DNSDumpster", "https://dnsdumpster.com"], ["Wayback", "https://web.archive.org"]]],
+  ["EXPLOIT", [["Exploit-DB", "https://www.exploit-db.com"], ["GTFOBins", "https://gtfobins.github.io"], ["LOLBAS", "https://lolbas-project.github.io"], ["revshells", "https://www.revshells.com"]]],
+  ["REFERENSI", [["HackTricks", "https://book.hacktricks.wiki"], ["PayloadsAllTheThings", "https://swisskyrepo.github.io/PayloadsAllTheThings/"], ["CyberChef", "https://gchq.github.io/CyberChef/"], ["ATT&CK", "https://attack.mitre.org"]]],
+];
+
+let S = window.RECON_STATE || {};
+function targetUrl(rest) {
+  if (!S.target) return null;
+  rest = (rest || "").trim();
+  if (/^\d+$/.test(rest)) return (rest === "443" ? "https://" : "http://") + S.target + (rest === "80" || rest === "443" ? "" : ":" + rest);
+  return "http://" + S.target + (rest ? "/" + rest.replace(/^\//, "") : "");
+}
+function resolve(raw) {
+  const s = raw.trim();
+  if (!s) return null;
+  const sp = s.indexOf(" ");
+  const head = (sp < 0 ? s : s.slice(0, sp)).toLowerCase(), rest = sp < 0 ? "" : s.slice(sp + 1).trim();
+  const c = CMDS.find(c => c[0] === head);
+  if (c && (rest || c[0] === "tgt")) { const u = c[2](rest); return u && { cmd: c, url: u }; }
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) return { url: s };
+  if (/^(localhost|\d{1,3}(\.\d{1,3}){3}|[\w-]+(\.[\w-]+)+)(:\d+)?(\/\S*)?$/i.test(s) && !/\s/.test(s)) return { url: "http://" + s };
+  return { cmd: CMDS[0], url: CMDS[0][2](s) };
+}
+
+// ---------- prompt ----------
+const q = $("q");
+CMDS.forEach(c => {
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = c[0]; b.title = c[1]; b.dataset.k = c[0];
+  b.onclick = () => { q.value = c[0] + " "; q.focus(); hint(); };
+  $("cmds").appendChild(b);
+});
+function hint() {
+  const v = q.value, h = $("hint");
+  const head = v.split(" ")[0].toLowerCase();
+  document.querySelectorAll(".cmds button").forEach(b => b.classList.toggle("on", v.includes(" ") ? b.dataset.k === head : !!head && b.dataset.k.startsWith(head)));
+  const r = resolve(v);
+  h.textContent = "";
+  if (!r) { h.textContent = S.target ? "tgt 8080  →  buka target di port 8080" : "tab melengkapi perintah · enter membuka"; return; }
+  const b = document.createElement("b"); b.textContent = r.cmd ? r.cmd[1] : "buka";
+  const t = document.createElement("span"); t.className = "to"; t.textContent = "  →  " + r.url;
+  h.append(b, t);
+}
+q.addEventListener("input", hint);
+q.addEventListener("keydown", e => {
+  if (e.key === "Tab" && !q.value.includes(" ") && q.value) {
+    const m = CMDS.filter(c => c[0].startsWith(q.value.toLowerCase()));
+    if (m.length) { e.preventDefault(); q.value = m[0][0] + " "; hint(); }
+  } else if (e.key === "Escape") { q.value = ""; q.blur(); hint(); }
+});
+$("f").addEventListener("submit", e => {
+  e.preventDefault();
+  const r = resolve(q.value);
+  if (r) location.href = r.url;
+});
+document.addEventListener("keydown", e => {
+  if (e.target === q || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "/") { e.preventDefault(); q.focus(); return; }
+  const n = parseInt(e.key, 10);
+  const all = document.querySelectorAll(".group a");
+  if (n >= 1 && n <= all.length && n <= 9) location.href = all[n - 1].href;
+});
+
+// ---------- links ----------
+let n = 0;
+LINKS.forEach(([title, items]) => {
+  const g = document.createElement("div"); g.className = "group";
+  const h = document.createElement("h3"); h.textContent = title; g.appendChild(h);
+  items.forEach(([label, href]) => {
+    n++;
+    const a = document.createElement("a"); a.href = href; a.rel = "noreferrer";
+    const k = document.createElement("span"); k.className = "k"; k.textContent = n <= 9 ? n : "·";
+    const l = document.createElement("span"); l.textContent = label;
+    a.append(k, l); g.appendChild(a);
+  });
+  $("links").appendChild(g);
+});
+
+// ---------- clock ----------
+const fmtDate = new Intl.DateTimeFormat("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+function tick() {
+  const d = new Date(), p = x => String(x).padStart(2, "0");
+  $("clock").innerHTML = p(d.getHours()) + ":" + p(d.getMinutes()) + '<span class="sec">' + p(d.getSeconds()) + "</span>";
+  $("date").textContent = fmtDate.format(d);
+  $("utc").textContent = "utc " + p(d.getUTCHours()) + ":" + p(d.getUTCMinutes());
+}
+tick(); setInterval(tick, 1000);
+
+// ---------- engagement state ----------
+function render() {
+  const red = S.theme === "redacted";
+  document.documentElement.dataset.theme = red ? "redacted" : "recon";
+  document.title = red ? "redacted" : "recon";
+  $("brand").textContent = red ? "REDACTED" : "RECON";
+  $("ps").textContent = red ? "§" : "❯";
+  $("engTag").textContent = red ? "OPERATION" : "ENGAGEMENT";
+  $("refTag").textContent = red ? "ANNEX" : "ARSENAL";
+  $("who").textContent = (S.user || "operator") + "@" + (S.host || "localhost");
+  $("casefile").textContent = "CASE FILE № " + (S.op ? S.op.toUpperCase() : "-");
+  const op = $("op");
+  op.textContent = S.op ? (red ? "OP/" + S.op : S.op.toUpperCase()) : "tidak ada operasi";
+  op.classList.toggle("none", !S.op);
+  $("tgt").textContent = S.target || "";
+  $("tgt").classList.toggle("off", !S.target);
+  if (!S.target) $("tgt").textContent = "-";
+  const up = !!S.vpnIp;
+  $("vpn").classList.toggle("vpn-up", up);
+  $("vpnTxt").textContent = up ? S.vpnIf + " " + S.vpnIp : "vpn down";
+  $("lhost").textContent = up ? S.vpnIp : "-"; $("lhost").className = up ? "lh" : "off";
+  $("iface").textContent = up ? S.vpnIf : "-"; $("iface").className = up ? "" : "off";
+  $("engMeta").textContent = up ? "● online" : "○ offline";
+  const tg = $("tgo"); tg.hidden = !S.target; if (S.target) tg.href = targetUrl("");
+  $("ver").textContent = window.RECON_STATE ? "" : "state.js belum ada; jalankan RECON shell";
+  hint();
+}
+render();
+// The shell rewrites state.js when the engagement changes; reload it while the page is visible.
+setInterval(() => {
+  if (document.hidden) return;
+  const s = document.createElement("script");
+  s.src = "state.js?t=" + Date.now();
+  s.onload = s.onerror = () => {
+    s.remove();
+    const nx = window.RECON_STATE || {};
+    if (JSON.stringify(nx) !== JSON.stringify(S)) { S = nx; render(); }
+  };
+  document.head.appendChild(s);
+}, 3000);
+</script>
+</body>
+</html>

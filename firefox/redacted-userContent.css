@@ -1,0 +1,23 @@
+/* REDACTED rice: Firefox internal pages (new tab, home, blank). Websites are left alone. */
+@-moz-document url("about:newtab"), url("about:home"), url("about:privatebrowsing") {
+  :root, body {
+    --newtab-background-color: #141110 !important;
+    --newtab-background-color-secondary: #1C1816 !important;
+    --newtab-text-primary-color: #E8E2D6 !important;
+    --newtab-text-secondary-color: #A89C8E !important;
+    --newtab-primary-action-background: #E5322D !important;
+    --newtab-element-hover-color: #26201D !important;
+    --newtab-border-color: #3A322D !important;
+    --newtab-search-icon-color: #E5322D !important;
+    --newtab-search-wordmark-color: #F6F2EA !important;
+    background-color: #141110 !important;
+  }
+  .search-handoff-button, .search-inner-wrapper input {
+    background-color: #1C1816 !important; color: #E8E2D6 !important;
+    border: 1px solid #3A322D !important; border-radius: 0px !important;
+  }
+  .top-site-outer .tile { border-radius: 0px !important; background-color: #1C1816 !important; }
+}
+@-moz-document url("about:blank") {
+  html, body { background-color: #141110 !important; }
+}

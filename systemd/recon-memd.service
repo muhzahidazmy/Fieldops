@@ -1,0 +1,19 @@
+[Unit]
+Description=RECON memory trimmer (moves cold memory of idle apps into zram)
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/recon-memd
+Restart=on-failure
+RestartSec=5
+# Stay out of the way: lowest CPU/IO priority, tiny memory budget for the daemon itself.
+Nice=19
+IOSchedulingClass=idle
+CPUWeight=5
+MemoryMax=32M
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=niri.service

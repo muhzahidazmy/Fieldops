@@ -1,0 +1,48 @@
+# REDACTED: ghostty settings. Include from config.ghostty with:
+#   config-file = redacted.ghostty
+# Colours inline (a `theme =` loses to the explicit colours in config.ghostty).
+background = #141110
+foreground = #E8E2D6
+cursor-color = #E8E2D6
+cursor-text = #141110
+selection-background = #E5322D
+selection-foreground = #F6F2EA
+palette = 0=#1C1816
+palette = 1=#E5322D
+palette = 2=#9DB07A
+palette = 3=#D9A441
+palette = 4=#7D9CC0
+palette = 5=#B88AA8
+palette = 6=#8FB8A8
+palette = 7=#C9C1B4
+palette = 8=#857669
+palette = 9=#FF5A4F
+palette = 10=#B8C98F
+palette = 11=#E8BF6A
+palette = 12=#A3BCD8
+palette = 13=#D3AEC6
+palette = 14=#AFD0C2
+palette = 15=#F6F2EA
+font-family = JetBrains Mono
+font-size = 11
+bold-is-bright = false
+font-feature = -calt
+adjust-cell-height = 8%
+cursor-style = block
+cursor-style-blink = false
+window-padding-x = 18
+window-padding-y = 10
+window-padding-balance = true
+window-decoration = false
+background-opacity = 0.88
+unfocused-split-opacity = 0.82
+copy-on-select = clipboard
+# Engagement logs: keep a lot of scrollback.
+scrollback-limit = 50000000
+
+# Neutralise the previous rice's overrides.
+custom-shader =
+gtk-custom-css =
+window-theme = dark
+background-blur = false
+minimum-contrast = 1

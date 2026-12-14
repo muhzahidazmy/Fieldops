@@ -1,0 +1,279 @@
+/* Fieldops · REDACTED theme: Firefox UI. Managed by Fieldops (firefox/redacted-userChrome.css).
+   Needs toolkit.legacyUserProfileCustomizations.stylesheets = true (set by user.js). Restart Firefox to apply. */
+
+:root {
+  --recon-bg: #141110; --recon-frame: #171311; --recon-panel: #1C1816; --recon-panel2: #26201D;
+  --recon-line: #3A322D; --recon-dim: #8A7C70; --recon-muted: #A89C8E; --recon-fg: #E8E2D6;
+  --recon-hi: #F6F2EA; --recon-accent: #E5322D; --recon-on-accent: #F6F2EA; --recon-danger: #FF5A4F;
+
+  /* frame + toolbars */
+  --lwt-accent-color: var(--recon-frame) !important;
+  --lwt-text-color: var(--recon-fg) !important;
+  --toolbar-bgcolor: var(--recon-bg) !important;
+  --toolbar-color: var(--recon-fg) !important;
+  --toolbarbutton-icon-fill: var(--recon-fg) !important;
+  --toolbarbutton-hover-background: var(--recon-panel2) !important;
+  --toolbarbutton-active-background: color-mix(in srgb, var(--recon-accent) 25%, transparent) !important;
+  --toolbarbutton-border-radius: 0px !important;
+  --chrome-content-separator-color: var(--recon-line) !important;
+
+  /* address bar */
+  --toolbar-field-background-color: var(--recon-panel) !important;
+  --toolbar-field-color: var(--recon-fg) !important;
+  --toolbar-field-border-color: var(--recon-line) !important;
+  --toolbar-field-focus-background-color: var(--recon-bg) !important;
+  --toolbar-field-focus-color: var(--recon-hi) !important;
+  --toolbar-field-focus-border-color: var(--recon-accent) !important;
+  --urlbarView-highlight-background: var(--recon-accent) !important;
+  --urlbarView-highlight-color: var(--recon-on-accent) !important;
+  --urlbarView-separator-color: var(--recon-line) !important;
+
+  /* tabs */
+  --tab-selected-bgcolor: var(--recon-panel2) !important;
+  --tab-selected-textcolor: var(--recon-hi) !important;
+  --tab-hover-background-color: var(--recon-panel) !important;
+  --tab-border-radius: 0px !important;
+  --tab-loading-fill: var(--recon-accent) !important;
+
+  /* sidebar (vertical tabs) */
+  --sidebar-background-color: var(--recon-bg) !important;
+  --sidebar-text-color: var(--recon-fg) !important;
+  --sidebar-border-color: var(--recon-line) !important;
+
+  /* popups / menus */
+  --arrowpanel-background: var(--recon-panel) !important;
+  --arrowpanel-color: var(--recon-fg) !important;
+  --arrowpanel-border-color: var(--recon-line) !important;
+  --arrowpanel-border-radius: 0px !important;
+  --panel-item-hover-bgcolor: var(--recon-panel2) !important;
+  --menu-background-color: var(--recon-panel) !important;
+  --menu-color: var(--recon-fg) !important;
+  --menu-border-color: var(--recon-line) !important;
+  --menuitem-hover-background-color: var(--recon-panel2) !important;
+
+  --focus-outline-color: var(--recon-accent) !important;
+  --button-primary-bgcolor: var(--recon-accent) !important;
+  --button-primary-color: var(--recon-on-accent) !important;
+  --button-primary-hover-bgcolor: color-mix(in srgb, var(--recon-accent) 85%, white) !important;
+  --color-accent-primary: var(--recon-accent) !important;
+
+  font-family: "JetBrains Mono", monospace !important;
+}
+
+/* ======================================================================================
+   v2 layout: REDACTED
+   ====================================================================================== */
+
+/* ---- window controls: small square glyph buttons, close turns red ---- */
+.titlebar-buttonbox .titlebar-button { padding-inline: 4px !important; background: none !important; }
+.titlebar-button > .toolbarbutton-icon {
+  width: 20px !important; height: 20px !important; padding: 4px !important;
+  border-radius: 0px !important; border: 1px solid var(--recon-line) !important;
+  background-color: transparent !important; fill: var(--recon-muted) !important; color: var(--recon-muted) !important;
+  transition: background-color .12s, border-color .12s !important;
+}
+.titlebar-button:hover > .toolbarbutton-icon { background-color: var(--recon-panel2) !important; border-color: var(--recon-muted) !important; fill: var(--recon-hi) !important; }
+.titlebar-close:hover > .toolbarbutton-icon { background-color: var(--recon-danger) !important; border-color: var(--recon-danger) !important; fill: var(--recon-bg) !important; }
+
+/* ---- toolbars ---- */
+#navigator-toolbox { background: var(--recon-bg) !important; border-bottom: none !important; }
+#nav-bar { background: var(--recon-bg) !important; padding: 4px 6px !important; border-bottom: 1px solid var(--recon-line) !important; box-shadow: none !important; }
+toolbarbutton .toolbarbutton-icon, toolbarbutton .toolbarbutton-badge-stack, toolbarbutton .toolbarbutton-text { border-radius: 0px !important; }
+toolbarbutton:not([disabled]):hover > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) { background-color: var(--recon-panel2) !important; }
+
+/* ---- address bar: terminal prompt, flat field, accent underline on focus ---- */
+#urlbar {
+  --urlbar-border-radius: 0px !important;
+  --urlbar-background-color: var(--recon-panel) !important;
+  --urlbar-background-color-focus: var(--recon-bg) !important;
+  font-family: "JetBrains Mono", monospace !important;
+}
+#urlbar .urlbar-background {
+  background-color: var(--recon-panel) !important;
+  border: 1px solid var(--recon-line) !important;
+  border-radius: 0px !important; box-shadow: none !important; outline: none !important;
+}
+#urlbar:is([focused], [open]) .urlbar-background {
+  background-color: var(--recon-bg) !important;
+  border-color: var(--recon-line) !important;
+  box-shadow: inset 0 -2px 0 var(--recon-accent), 0 0 0 1px var(--recon-accent) !important;
+}
+#urlbar .urlbar-input-box::before {
+  content: "§"; color: var(--recon-accent); font-weight: 700;
+  align-self: center; margin-inline: 2px 8px;
+}
+#urlbar .urlbar-input { color: var(--recon-fg) !important; font-family: "JetBrains Mono", monospace !important; }
+#urlbar .urlbar-input::placeholder { color: var(--recon-dim) !important; }
+/* scan line along the bottom of the address bar while the current tab loads */
+:root:has(.tabbrowser-tab[selected][busy]) #urlbar .urlbar-background {
+  background-image: linear-gradient(90deg, transparent, var(--recon-accent), transparent) !important;
+  background-size: 35% 2px !important; background-repeat: no-repeat !important;
+  animation: recon-scan 1.1s linear infinite !important;
+}
+@keyframes recon-scan { from { background-position: -40% 100%; } to { background-position: 140% 100%; } }
+.urlbarView { font-family: "JetBrains Mono", monospace !important; }
+.urlbarView-row[selected] { border-radius: 0px !important; }
+
+/* ---- bookmarks: compact chips ---- */
+#PersonalToolbar { background: var(--recon-bg) !important; padding: 2px 6px 4px !important; border-bottom: 1px solid var(--recon-line) !important; }
+#PersonalToolbar toolbarbutton.bookmark-item {
+  border-radius: 0px !important; padding: 2px 8px !important; margin-inline: 1px !important;
+  color: var(--recon-muted) !important; font-size: 12px !important;
+}
+#PersonalToolbar toolbarbutton.bookmark-item:hover { background-color: var(--recon-panel2) !important; color: var(--recon-hi) !important; }
+#PersonalToolbar toolbarbutton.bookmark-item[open] { background-color: var(--recon-accent) !important; color: var(--recon-on-accent) !important; }
+
+/* ---- vertical tabs: indexed list ---- */
+sidebar-main { background: var(--recon-bg) !important; }
+#tabbrowser-tabs[orient="vertical"] { counter-reset: recontab; }
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:not([pinned]) { counter-increment: recontab; padding-block: 1px !important; }
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:not([pinned]) .tab-content::before {
+  content: counter(recontab, decimal-leading-zero);
+  font-size: 11px; color: var(--recon-dim); min-width: 20px; margin-inline-end: 6px;
+}
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab .tab-background { border-radius: 0px !important; }
+.tabbrowser-tab .tab-background { transition: background-color .12s !important; }
+.tabbrowser-tab[selected] .tab-background {
+  background-color: var(--recon-fg) !important;
+  box-shadow: inset 3px 0 0 var(--recon-accent) !important; outline: none !important;
+}
+#tabbrowser-tabs:not([orient="vertical"]) .tabbrowser-tab[selected] .tab-background { box-shadow: inset 0 -2px 0 var(--recon-accent) !important; }
+.tabbrowser-tab[selected] .tab-label { color: var(--recon-bg) !important; font-weight: 600 !important; }
+.tabbrowser-tab[selected] .tab-content::before { color: var(--recon-accent) !important; }
+.tabbrowser-tab:not([selected]) .tab-label { color: var(--recon-muted) !important; }
+.tabbrowser-tab:not([selected]):hover .tab-label { color: var(--recon-fg) !important; }
+/* close button only on hover / selected; red on hover */
+.tabbrowser-tab:not([selected]):not(:hover) .tab-close-button { opacity: 0 !important; }
+.tab-close-button { border-radius: 0px !important; }
+.tab-close-button:hover { background-color: var(--recon-danger) !important; fill: var(--recon-bg) !important; }
+/* loading tabs: scanning bar along the bottom */
+.tabbrowser-tab[busy] .tab-background {
+  background-image: linear-gradient(90deg, transparent, var(--recon-accent), transparent) !important;
+  background-size: 40% 2px !important; background-repeat: no-repeat !important;
+  animation: recon-scan 1.1s linear infinite !important;
+}
+.tabbrowser-tab[soundplaying] .tab-audio-button, .tabbrowser-tab[soundplaying] .tab-icon-overlay { fill: var(--recon-accent) !important; }
+#vertical-tabs-newtab-button, #tabs-newtab-button { border-radius: 0px !important; color: var(--recon-muted) !important; }
+#vertical-tabs-newtab-button:hover, #tabs-newtab-button:hover { color: var(--recon-accent) !important; }
+.tab-icon-image:not([src]), .tab-throbber { fill: var(--recon-accent) !important; }
+
+/* ---- content: framed like a niri window ---- */
+#tabbrowser-tabpanels { background-color: var(--recon-bg) !important; }
+.browserStack {
+  border: 1px solid var(--recon-line) !important;
+  border-radius: 0px !important; overflow: clip !important;
+}
+
+/* ---- popups, menus, find bar ---- */
+menupopup, panel { --panel-border-radius: 0px !important; }
+menuitem[_moz-menuactive], menu[_moz-menuactive] { color: var(--recon-hi) !important; }
+findbar { background: var(--recon-panel) !important; border-top: 1px solid var(--recon-line) !important; font-family: "JetBrains Mono", monospace !important; }
+.findbar-textbox { border-radius: 0px !important; background: var(--recon-bg) !important; color: var(--recon-fg) !important; border: 1px solid var(--recon-line) !important; }
+.findbar-textbox:focus { border-color: var(--recon-accent) !important; outline: none !important; }
+#identity-box[pageproxystate="valid"].notSecure .identity-box-button { color: var(--recon-danger) !important; }
+
+/* ======================================================================================
+   v3: Firefox 160 "Nova" chrome: repaint every surface, monochrome icons, HUD labels
+   ====================================================================================== */
+:root {
+  --toolbox-background-color: var(--recon-bg) !important;
+  --toolbox-background-color-inactive: var(--recon-bg) !important;
+  --toolbox-background-gradient: none !important;
+  --toolbox-background-image: none !important;
+  --toolbox-text-color: var(--recon-fg) !important;
+  --toolbox-text-color-inactive: var(--recon-muted) !important;
+  --toolbar-background-color: var(--recon-bg) !important;
+  --toolbar-text-color: var(--recon-fg) !important;
+  --tabpanel-background-color: var(--recon-bg) !important;
+  --chrome-content-separator-color: var(--recon-line) !important;
+  --card-border-color: var(--recon-line) !important;
+  --content-area-shadow: none !important;
+  --sidebar-divider-color: var(--recon-line) !important;
+  --border-radius-medium: 0px !important;
+  --border-radius-small: 0px !important;
+  --button-border-radius: 0px !important;
+  --tab-hover-background-color: var(--recon-panel) !important;
+  --tab-selected-background-color: var(--recon-fg) !important;
+  --input-background-color: var(--recon-panel) !important;
+  --panel-background: var(--recon-panel) !important;
+  --panel-color: var(--recon-fg) !important;
+  --panel-border-color: var(--recon-line) !important;
+  --panel-border-radius: 0px !important;
+  --background-color-box: var(--recon-panel) !important;
+  --background-color-canvas: var(--recon-bg) !important;
+  --text-color: var(--recon-fg) !important;
+}
+
+/* every chrome surface the same ink: no Nova gray, no gradients */
+#navigator-toolbox, #browser, sidebar-main, #sidebar-container, #sidebar-launcher-splitter,
+#vertical-tabs, #tabbrowser-tabbox, #tabbrowser-tabpanels, #TabsToolbar, #toolbar-menubar {
+  background-color: var(--recon-bg) !important; background-image: none !important;
+}
+sidebar-main { --toolbarbutton-icon-fill: var(--recon-dim) !important; color: var(--recon-fg) !important; }
+
+/* content: a framed pane with a gap, like a niri window */
+#tabbrowser-tabbox { margin: 6px 8px 8px 6px !important; }
+.browserContainer {
+  border: 1px solid var(--recon-line) !important;
+  border-radius: 0px !important; overflow: clip !important;
+  box-shadow: none !important; outline: none !important;
+}
+.browserStack { border: none !important; border-radius: 0 !important; }
+:root:has(.tabbrowser-tab[selected][busy]) .browserContainer { border-color: var(--recon-accent) !important; }
+
+/* sidebar HUD: section label at the top, stamp at the bottom */
+#vertical-tabs::before {
+  content: "FILE INDEX"; display: block;
+  margin: 6px 10px 6px; padding-bottom: 5px;
+  font-size: 10px; letter-spacing: .18em; font-weight: 700;
+  color: var(--recon-danger);
+  border-bottom: 1px solid var(--recon-line);
+}
+#pinned-tabs-container:not(:empty) { border-bottom: 1px dashed var(--recon-line) !important; padding-bottom: 4px !important; margin-bottom: 4px !important; }
+#vertical-tabs::after {
+  content: "EYES ONLY"; display: block; text-align: center;
+  margin: 8px 10px 4px; padding: 3px 0;
+  font-size: 9px; letter-spacing: .3em; font-weight: 700;
+  color: var(--recon-danger); border: 1px solid var(--recon-danger); transform: rotate(-2deg);
+}
+
+/* tab rows: tighter, hover row, mono, greyscale favicons until selected */
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab { min-height: 30px !important; }
+#tabbrowser-tabs[orient="vertical"] .tab-label { font-size: 12px !important; }
+.tabbrowser-tab:not([selected]) .tab-icon-image { filter: grayscale(1) opacity(.6) !important; transition: filter .15s !important; }
+.tabbrowser-tab:not([selected]):hover .tab-icon-image { filter: none !important; }
+.tabbrowser-tab:not([selected]):hover .tab-background { background-color: var(--recon-panel) !important; }
+.tabbrowser-tab[selected] .tab-background { background-color: var(--recon-fg) !important; }
+.tabbrowser-tab[selected] .tab-label, .tabbrowser-tab[selected] .tab-close-button { color: var(--recon-bg) !important; fill: var(--recon-bg) !important; }
+#vertical-tabs-newtab-button { font-size: 12px !important; opacity: .8; }
+#vertical-tabs-newtab-button .toolbarbutton-text::before { content: "§ "; }
+
+/* toolbar icons: monochrome, colour back on hover: no rainbow of extension logos */
+#nav-bar :is(.webextension-browser-action, #unified-extensions-button, #fxa-toolbar-menu-button) :is(.toolbarbutton-icon, .toolbarbutton-badge-stack),
+#nav-bar .unified-extensions-item-action-button .toolbarbutton-icon {
+  filter: grayscale(1) brightness(1.15) opacity(.7) !important; transition: filter .15s !important;
+}
+#nav-bar :is(.webextension-browser-action, .unified-extensions-item):hover :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) { filter: none !important; }
+.toolbarbutton-badge { background-color: var(--recon-accent) !important; color: var(--recon-on-accent) !important; border-radius: 0px !important; box-shadow: none !important; }
+#nav-bar toolbarbutton { --toolbarbutton-inner-padding: 6px !important; }
+
+/* bookmarks: greyscale favicons, folder glyph in accent */
+#PersonalToolbar .bookmark-item > .toolbarbutton-icon { filter: grayscale(1) opacity(.65) !important; }
+#PersonalToolbar .bookmark-item:hover > .toolbarbutton-icon { filter: none !important; }
+#PersonalToolbar .bookmark-item[container] > .toolbarbutton-icon { fill: var(--recon-accent) !important; filter: none !important; opacity: .85; }
+
+/* address bar: centred, bigger prompt, identity as a [tag] */
+#urlbar-container { max-width: 900px !important; margin-inline: auto !important; }
+#urlbar .urlbar-input-box::before { font-size: 15px; }
+#urlbar .urlbar-input { font-size: 13px !important; letter-spacing: .01em; }
+#identity-icon-box, #tracking-protection-icon-container, #identity-permission-box { border-radius: 0px !important; }
+#urlbar:not([focused]) .urlbar-input-container { opacity: .92; }
+
+/* context menus + panels: mono, hard edges */
+menupopup, panel, menupopup menuitem, menupopup menu, .urlbarView { font-family: "JetBrains Mono", monospace !important; font-size: 12px !important; }
+menupopup { --panel-border-radius: 0px !important; --menuitem-border-radius: 0px !important; }
+menuitem[_moz-menuactive], menu[_moz-menuactive] { background-color: var(--recon-panel2) !important; box-shadow: inset 2px 0 0 var(--recon-accent) !important; }
+menuseparator { border-color: var(--recon-line) !important; }
+
+/* scrollbars in chrome: thin */
+#tabbrowser-arrowscrollbox, #vertical-tabs { scrollbar-width: thin !important; scrollbar-color: var(--recon-line) transparent !important; }

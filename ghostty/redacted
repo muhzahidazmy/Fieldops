@@ -1,0 +1,25 @@
+# REDACTED: ghostty theme. Install to ~/.config/ghostty/themes/redacted
+# then in config.ghostty:  theme = redacted
+background = #141110
+foreground = #E8E2D6
+cursor-color = #E8E2D6
+cursor-text = #141110
+selection-background = #E5322D
+selection-foreground = #F6F2EA
+
+palette = 0=#1C1816
+palette = 1=#E5322D
+palette = 2=#9DB07A
+palette = 3=#D9A441
+palette = 4=#7D9CC0
+palette = 5=#B88AA8
+palette = 6=#8FB8A8
+palette = 7=#C9C1B4
+palette = 8=#857669
+palette = 9=#FF5A4F
+palette = 10=#B8C98F
+palette = 11=#E8BF6A
+palette = 12=#A3BCD8
+palette = 13=#D3AEC6
+palette = 14=#AFD0C2
+palette = 15=#F6F2EA

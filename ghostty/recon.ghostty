@@ -1,0 +1,47 @@
+# RECON: ghostty settings. Include from config.ghostty with:
+#   config-file = recon.ghostty
+# Colours inline (a `theme =` loses to the explicit colours in config.ghostty).
+background = #0A0C0B
+foreground = #D7DED9
+cursor-color = #B8F35A
+cursor-text = #0A0C0B
+selection-background = #B8F35A
+selection-foreground = #0A0C0B
+palette = 0=#121614
+palette = 1=#FF4D4D
+palette = 2=#B8F35A
+palette = 3=#FFB020
+palette = 4=#6EA8FE
+palette = 5=#C792EA
+palette = 6=#5CE1E6
+palette = 7=#AEB8B2
+palette = 8=#6B7872
+palette = 9=#FF7070
+palette = 10=#CFFF85
+palette = 11=#FFC857
+palette = 12=#98C1FF
+palette = 13=#DDB6F2
+palette = 14=#8EEFF2
+palette = 15=#F0F4F1
+font-family = JetBrains Mono
+font-size = 11
+font-feature = -calt
+adjust-cell-height = 8%
+cursor-style = block
+cursor-style-blink = false
+window-padding-x = 14
+window-padding-y = 10
+window-padding-balance = true
+window-decoration = false
+background-opacity = 0.78
+unfocused-split-opacity = 0.82
+copy-on-select = clipboard
+# Engagement logs: keep a lot of scrollback.
+scrollback-limit = 50000000
+
+# Neutralise the previous rice's overrides.
+custom-shader =
+gtk-custom-css =
+window-theme = dark
+background-blur = false
+minimum-contrast = 1

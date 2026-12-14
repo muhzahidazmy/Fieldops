@@ -1,0 +1,4 @@
+JetBrainsMono.ttf: JetBrains Mono (variable), bundled so the greeter (user `greeter`) can render it
+without access to personal font folders.
+Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono).
+Licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org

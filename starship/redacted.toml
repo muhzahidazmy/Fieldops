@@ -1,0 +1,82 @@
+# REDACTED prompt: matches the design mockup:
+#   ▌OP/htb-sea tun0 10.10.14.7 tgt [10.10.11.28] ~/ops/sea main
+#   §
+# Every context slot always renders (dim placeholder when empty). State: bin/target → ~/.cache/recon
+add_newline = true
+command_timeout = 600
+format = """
+${custom.op}${custom.op_none}${custom.vpn}${custom.vpn_down}${custom.target}${custom.target_none}$directory$git_branch$git_status$python$cmd_duration
+$status$character"""
+
+[custom.op]
+command = "cat ~/.cache/recon/engagement"
+when = "test -s ~/.cache/recon/engagement"
+shell = ["sh"]
+format = "[▌](fg:#E5322D)[OP/$output](bold fg:#F6F2EA) "
+
+[custom.op_none]
+when = "! test -s ~/.cache/recon/engagement"
+shell = ["sh"]
+format = "[▌](fg:#857669)[OP/-](fg:#857669) "
+
+[custom.vpn]
+command = "sh ~/.config/quickshell/recon/scripts/vpn.sh"
+when = "test -n \"$(sh ~/.config/quickshell/recon/scripts/vpn.sh)\""
+shell = ["sh"]
+format = "[$output](fg:#8FB8A8) "
+
+[custom.vpn_down]
+when = "test -z \"$(sh ~/.config/quickshell/recon/scripts/vpn.sh)\""
+shell = ["sh"]
+format = "[vpn down](fg:#FF5A4F) "
+
+[custom.target]
+command = "cat ~/.cache/recon/target"
+when = "test -s ~/.cache/recon/target"
+shell = ["sh"]
+format = "[tgt ](fg:#A89C8E)[ $output ](bold fg:#141110 bg:#E8E2D6) "
+
+[custom.target_none]
+when = "! test -s ~/.cache/recon/target"
+shell = ["sh"]
+format = "[tgt -](fg:#857669) "
+
+[directory]
+style = "fg:#E8E2D6"
+truncation_length = 3
+truncate_to_repo = false
+format = "[$path]($style)[$read_only]($read_only_style) "
+read_only = " ro"
+read_only_style = "fg:#D9A441"
+
+[git_branch]
+symbol = ""
+style = "fg:#A89C8E"
+format = "[$symbol$branch]($style) "
+
+[git_status]
+style = "fg:#D9A441"
+format = "[$all_status$ahead_behind]($style) "
+
+[python]
+symbol = "py "
+style = "fg:#A89C8E"
+format = "[$symbol$virtualenv]($style) "
+detect_extensions = []
+detect_files = []
+
+[cmd_duration]
+min_time = 3000
+style = "fg:#A89C8E"
+format = "[$duration]($style)"
+
+[status]
+disabled = false
+symbol = "✗ "
+style = "fg:#FF5A4F"
+format = "[$status]($style) "
+
+[character]
+success_symbol = "[§](bold fg:#E5322D)"
+error_symbol = "[§](bold fg:#FF5A4F)"
+vimcmd_symbol = "[❮](fg:#D9A441)"

@@ -1,0 +1,10 @@
+# build output
+recon-memd/target/
+__pycache__/
+*.pyc
+# local tool caches
+.impeccable/
+# never commit runtime state (Jaga recordings may contain captured secrets)
+*.pcap
+events.jsonl
+transcript.txt

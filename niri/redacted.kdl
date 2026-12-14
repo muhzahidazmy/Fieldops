@@ -1,0 +1,217 @@
+// REDACTED rice: compositor layer (niri 26.04+).
+// Include LAST in config.kdl (replaces the `include "permen.kdl"` line).
+// Palette: ink #141110 · paper #1C1816 · rule #3A322D · bone #E8E2D6 · redline #E5322D · ochre #D9A441 · sage #8FB8A8
+
+prefer-no-csd
+
+layout {
+    gaps 12
+    center-focused-column "never"
+    background-color "#141110"
+
+    struts {
+        top 0
+        bottom 0
+        left 0
+        right 0
+    }
+
+    border {
+        off
+    }
+
+    // A 2px redline marks the window you are working in.
+    focus-ring {
+        on
+        width 2
+        active-color "#E5322D"
+        inactive-color "#3A322D"
+        urgent-color "#D9A441"
+    }
+
+    // No shadow: windows sit flat on the page like stacked documents.
+    shadow {
+        off
+        softness 0
+        spread 0
+        offset x=0 y=0
+        color "#000000"
+        inactive-color "#000000"
+        draw-behind-window false
+    }
+
+    tab-indicator {
+        width 2
+        gap 4
+        active-color "#E5322D"
+        inactive-color "#3A322D"
+    }
+
+    insert-hint {
+        color "#E5322D33"
+    }
+}
+
+// Square corners: paper, not plastic.
+window-rule {
+    geometry-corner-radius 0
+    clip-to-geometry true
+    draw-border-with-background false
+}
+
+// Terminals: translucent (set in ghostty/kitty) with real blur of what is behind.
+window-rule {
+    match app-id=r#"^com\.mitchellh\.ghostty$"#
+    match app-id="^kitty$"
+    background-effect {
+        blur true
+        xray false
+    }
+}
+
+// Tools that should never tile wide.
+window-rule {
+    match app-id=r#"^(burpsuite|burp-StartBurp|org-zaproxy-zap)$"#
+    match title=r#"^Burp Suite"#
+    open-maximized true
+}
+
+window-rule {
+    match app-id=r#"^(org\.wireshark\.Wireshark|wireshark)$"#
+    default-column-width { proportion 0.66; }
+}
+
+// Shell glass: blur windows under the bar and panels, not only the wallpaper.
+layer-rule {
+    match namespace="^recon-(bar|control|notifs|monitor|switcher|traymenu|clipboard|power|osd|network|settings|calc)$"
+    background-effect {
+        xray false
+    }
+}
+
+// Anything screen-shared or holding secrets: block from screencasts.
+window-rule {
+    match app-id=r#"^(org\.keepassxc\.KeePassXC|1password|Bitwarden)$"#
+    block-out-from "screencast"
+}
+
+// Urgent windows get an ochre ring (red is reserved for focus).
+window-rule {
+    match is-urgent=true
+    focus-ring {
+        active-color "#D9A441"
+        inactive-color "#D9A441"
+    }
+}
+
+// Alt+Tab switcher: theme the highlight and previews. (Binds stay in config.kdl.)
+recent-windows {
+    open-delay-ms 120
+    highlight {
+        active-color "#E5322Daa"
+        urgent-color "#D9A441cc"
+        padding 10
+        corner-radius 0
+    }
+    previews {
+        max-height 360
+        max-scale 0.4
+    }
+}
+
+overview {
+    backdrop-color "#0C0A09"
+    zoom 0.42
+}
+
+animations {
+    // Alt+Tab switcher fade-out.
+    recent-windows-close {
+        spring damping-ratio=1.0 stiffness=1200 epsilon=0.001
+    }
+    // Linear-feeling, almost instant: a page turn, not a bounce.
+    workspace-switch {
+        spring damping-ratio=1.0 stiffness=1100 epsilon=0.0001
+    }
+    window-open {
+        duration-ms 240
+        curve "ease-out-cubic"
+        custom-shader r"
+            // REDACTED declassify: the window arrives under a bone redaction bar that pulls away
+            // to the right, led by a red rule.
+            vec4 open_color(vec3 coords_geo, vec3 size_geo) {
+                if (coords_geo.x < 0.0 || coords_geo.x > 1.0 || coords_geo.y < 0.0 || coords_geo.y > 1.0)
+                    return vec4(0.0);
+                float p = niri_clamped_progress;
+                vec3 bone = vec3(0.910, 0.886, 0.839);
+                vec3 red = vec3(0.898, 0.196, 0.176);
+                float px = 1.0 / size_geo.x;
+                if (coords_geo.x > p) return vec4(bone, 1.0);
+                if (coords_geo.x > p - 3.0 * px) return vec4(red, 1.0);
+                vec3 ct = niri_geo_to_tex * coords_geo;
+                return texture2D(niri_tex, ct.st);
+            }
+        "
+    }
+    window-close {
+        duration-ms 220
+        curve "ease-out-quad"
+        custom-shader r"
+            // REDACTED: a bone bar sweeps across and censors the window, then the bar lifts away.
+            vec4 close_color(vec3 coords_geo, vec3 size_geo) {
+                if (coords_geo.x < 0.0 || coords_geo.x > 1.0 || coords_geo.y < 0.0 || coords_geo.y > 1.0)
+                    return vec4(0.0);
+                float p = niri_clamped_progress;
+                vec3 bone = vec3(0.910, 0.886, 0.839);
+                vec3 red = vec3(0.898, 0.196, 0.176);
+                float px = 1.0 / size_geo.x;
+                float edge = min(p / 0.65, 1.0);
+                if (p >= 0.65) {
+                    float f = 1.0 - (p - 0.65) / 0.35;
+                    return vec4(bone, 1.0) * f;
+                }
+                if (coords_geo.x < edge - 3.0 * px) return vec4(bone, 1.0);
+                if (coords_geo.x < edge) return vec4(red, 1.0);
+                vec3 ct = niri_geo_to_tex * coords_geo;
+                return texture2D(niri_tex, ct.st);
+            }
+        "
+    }
+    horizontal-view-movement {
+        spring damping-ratio=1.0 stiffness=900 epsilon=0.0001
+    }
+    window-movement {
+        spring damping-ratio=1.0 stiffness=900 epsilon=0.0001
+    }
+    window-resize {
+        spring damping-ratio=1.0 stiffness=900 epsilon=0.0001
+        custom-shader r"
+            // Content: crop the next texture when growing, crossfade when shrinking (no stretched text).
+            vec4 recon_base(vec3 c) {
+                vec3 next_geo = niri_curr_geo_to_next_geo * c;
+                bool crop = niri_curr_geo_to_next_geo[0][0] <= 1.0 && niri_curr_geo_to_next_geo[1][1] <= 1.0;
+                if (crop) {
+                    if (c.x < 0.0 || c.x > 1.0 || c.y < 0.0 || c.y > 1.0) return vec4(0.0);
+                    return texture2D(niri_tex_next, (niri_geo_to_tex_next * next_geo).st);
+                }
+                vec4 n = texture2D(niri_tex_next, (niri_geo_to_tex_next * c).st);
+                vec4 p = texture2D(niri_tex_prev, (niri_geo_to_tex_prev * c).st);
+                return mix(p, n, niri_clamped_progress);
+            }
+
+            // REDACTED resize: a thin red revision rule around the edges, fading as the resize settles.
+            vec4 resize_color(vec3 c, vec3 size) {
+                vec4 col = recon_base(c);
+                float k = 1.0 - niri_clamped_progress;
+                if (c.x < 0.0 || c.x > 1.0 || c.y < 0.0 || c.y > 1.0) return col;
+                vec2 px = c.xy * size.xy;
+                vec2 far = size.xy - px;
+                if (px.x < 2.0 || px.y < 2.0 || far.x < 2.0 || far.y < 2.0) {
+                    vec3 red = vec3(0.898, 0.196, 0.176);
+                    return mix(col, vec4(red, 1.0), k);
+                }
+                return col;
+            }
+        "
+    }
+}

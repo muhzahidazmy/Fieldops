@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RECON Rice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#0A0C0B; --surface:#121614; --overlay:#1B211E; --line:#2A332E; --dim:#3A4540;
+  --muted:#7C8A82; --fg:#D7DED9; --signal:#B8F35A; --target:#FF4D4D; --amber:#FFB020; --net:#5CE1E6;
+  --r:4px; --gap:8px;
+}
+*{box-sizing:border-box;margin:0}
+body{background:#050606;color:var(--fg);font:12px/1.5 "JetBrains Mono",monospace;padding:28px 16px 60px}
+.wrap{max-width:1240px;margin:0 auto}
+header.doc{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+header.doc h1{font-size:34px;font-weight:800;letter-spacing:-.02em;color:var(--fg)}
+header.doc h1 b{color:var(--signal)}
+header.doc p{color:var(--muted);max-width:52ch}
+
+/* ---------- desktop ---------- */
+.desk{position:relative;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:var(--void);
+  border:1px solid #1a1f1c;box-shadow:0 30px 80px #000a}
+.desk::before{content:"";position:absolute;inset:0;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:48px 48px;opacity:.28;mask-image:radial-gradient(ellipse at 70% 60%,#000 0%,transparent 75%)}
+.wm{position:absolute;right:4%;bottom:7%;font-weight:800;font-size:clamp(40px,9vw,120px);color:#121614;letter-spacing:-.04em;line-height:.85;text-align:right}
+.wm small{display:block;font-size:.14em;letter-spacing:.3em;color:var(--dim);font-weight:500}
+
+.bar{position:absolute;top:0;left:0;right:0;height:28px;display:flex;align-items:center;gap:0;
+  background:var(--void);border-bottom:1px solid var(--line);font-size:11px;z-index:3}
+.seg{display:flex;align-items:center;height:100%;padding:0 12px;border-right:1px solid var(--line);gap:10px;white-space:nowrap}
+.seg.r{border-right:0;border-left:1px solid var(--line)}
+.ws span{color:var(--dim)}
+.ws span.on{color:var(--void);background:var(--signal);padding:0 5px;border-radius:2px;font-weight:700}
+.ws span.occ{color:var(--muted)}
+.op{background:var(--signal);color:var(--void);font-weight:800;letter-spacing:.06em}
+.k{color:var(--muted)} .net{color:var(--net)} .tg{color:var(--target);font-weight:700}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--signal)}
+.grow{flex:1}
+
+.cols{position:absolute;top:36px;left:8px;right:8px;bottom:8px;display:grid;grid-template-columns:1.25fr 1fr;gap:var(--gap)}
+.right{display:grid;grid-template-rows:1fr 1fr;gap:var(--gap)}
+.win{background:var(--void);border-radius:var(--r);border:1px solid var(--line);box-shadow:3px 3px 0 #000;overflow:hidden;position:relative}
+.win.focus{border-color:var(--signal)}
+.tb{height:24px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;border-bottom:1px solid var(--line);color:var(--muted);font-size:11px;background:var(--surface)}
+.focus .tb{color:var(--fg)}
+.term{padding:10px 14px;font-size:11px;line-height:1.55;white-space:pre;overflow:hidden}
+.g{color:var(--signal)} .a{color:var(--amber)} .c{color:var(--net)} .m{color:var(--muted)} .d{color:var(--dim)} .rd{color:var(--target)} .b{font-weight:700}
+.chip{background:var(--signal);color:var(--void);font-weight:700;padding:0 4px}
+.cursor{display:inline-block;width:7px;height:13px;background:var(--signal);vertical-align:-2px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.notes{padding:12px 14px;font-size:11px}
+.notes h4{color:var(--fg);font-size:11px;margin-bottom:6px}
+.row{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:3px 0}
+.sev{font-weight:700;padding:1px 7px;border-radius:2px;font-size:11px}
+.crit{background:var(--target);color:var(--void)} .hi{background:var(--amber);color:var(--void)} .med{color:var(--net);border:1px solid var(--net)}
+
+.toast{position:absolute;right:16px;top:40px;width:250px;background:var(--surface);border:1px solid var(--target);
+  border-radius:var(--r);padding:9px 12px;font-size:11px;z-index:4;box-shadow:3px 3px 0 #000}
+.toast b{color:var(--target)}
+
+/* ---------- tokens ---------- */
+h2{font-size:13px;letter-spacing:.2em;color:var(--muted);margin:40px 0 12px;font-weight:500}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.s{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface)}
+.s i{display:block;height:58px}
+.s div{padding:7px 9px;font-size:11px}
+.s div span{display:block;color:var(--muted);font-size:11px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:top}
+td:first-child{color:var(--muted);width:30%}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
+.rule{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.rule b{color:var(--signal);display:block;margin-bottom:4px}
+.rule p{color:var(--muted)}
+
+@media (max-width:760px){
+  .cols{grid-template-columns:1fr}.right{display:none}
+  .hide-sm{display:none}
+  .desk{aspect-ratio:3/4}
+  .toast{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="doc">
+  <h1>RECON<b>.</b></h1>
+  <p>Rice niri untuk penetration tester. Satu aksen untuk fokus, merah hanya untuk target hidup. Konteks engagement selalu terlihat di bar, prompt, dan fetch.</p>
+</header>
+
+<div class="desk">
+  <div class="wm">RECON<small>FIELD OPS · NIRI</small></div>
+
+  <div class="bar">
+    <div class="seg ws"><span class="on">01</span><span class="occ">02</span><span class="occ">03</span><span>04</span><span>05</span></div>
+    <div class="seg op">OP:HTB-SEA</div>
+    <div class="seg"><span class="dot"></span><span class="k">tun0</span><span class="net">10.10.14.7</span></div>
+    <div class="seg"><span class="k">tgt</span><span class="tg">10.10.11.28</span></div>
+    <div class="grow"></div>
+    <div class="seg r hide-sm"><span class="k">cpu</span>23% <span class="k">mem</span>6.1G</div>
+    <div class="seg r hide-sm"><span class="k">utc</span>11:02</div>
+    <div class="seg r">19:02</div>
+  </div>
+
+  <div class="toast"><b>● shell caught</b><br><span class="m">nc 10.10.14.7:4444 ← 10.10.11.28</span></div>
+
+  <div class="cols">
+    <div class="win focus">
+      <div class="tb"><span>ghostty · ~/loot/sea</span><span>1</span></div>
+<div class="term"><span class="chip"> op:htb-sea </span> <span class="c">tun0 10.10.14.7</span> <span class="m">tgt </span><span class="rd b">10.10.11.28</span> ~/loot/sea <span class="m">main</span>
+<span class="g">❯</span> nmap -sCV -p- --min-rate 4000 $T -oA scans/full
+<span class="m">Starting Nmap 7.95 ( https://nmap.org )</span>
+<span class="m">Nmap scan report for</span> sea.htb (<span class="rd">10.10.11.28</span>)
+<span class="b">PORT     STATE SERVICE VERSION</span>
+22/tcp   <span class="g">open</span>  ssh     OpenSSH 8.2p1 Ubuntu
+80/tcp   <span class="g">open</span>  http    Apache httpd 2.4.41
+<span class="d">|_http-title: Sea - Home</span>
+8080/tcp <span class="a">filtered</span> http-proxy
+<span class="m">Nmap done: 1 IP address (1 host up) scanned in 31.08 s</span>
+
+<span class="chip"> op:htb-sea </span> <span class="c">tun0 10.10.14.7</span> <span class="m">tgt </span><span class="rd b">10.10.11.28</span> ~/loot/sea <span class="m">31s</span>
+<span class="g">❯</span> ffuf -u http://sea.htb/FUZZ -w raft-medium.txt -mc 200,301
+<span class="g">themes</span>      <span class="m">[Status: 301, Size: 230]</span>
+<span class="g">data</span>        <span class="m">[Status: 301, Size: 228]</span>
+<span class="g">plugins</span>     <span class="m">[Status: 301, Size: 231]</span>
+<span class="a">messages</span>    <span class="m">[Status: 301, Size: 232]</span>
+<span class="g">❯</span> <span class="cursor"></span></div>
+    </div>
+    <div class="right">
+      <div class="win">
+        <div class="tb"><span>notes · findings.md</span><span>2</span></div>
+        <div class="notes">
+          <h4># sea.htb: findings</h4>
+          <div class="row"><span>WonderCMS XSS → RCE</span><span class="sev crit">CRIT</span></div>
+          <div class="row"><span>Hash in data/database.js</span><span class="sev hi">HIGH</span></div>
+          <div class="row"><span>Internal 8080 monitor</span><span class="sev med">MED</span></div>
+          <div class="row"><span class="m">creds: amay / ••••••••</span><span class="m">ssh ✓</span></div>
+        </div>
+      </div>
+      <div class="win">
+        <div class="tb"><span>ghostty · listener</span><span>3</span></div>
+<div class="term"><span class="g">❯</span> rlwrap nc -lvnp 4444
+<span class="m">listening on [any] 4444 ...</span>
+<span class="g">connect to [10.10.14.7] from (UNKNOWN) [10.10.11.28] 51642</span>
+<span class="a">www-data</span>@sea:/var/www$ id
+uid=33(www-data) gid=33(www-data)
+<span class="a">www-data</span>@sea:/var/www$ <span class="cursor"></span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>PALET</h2>
+<div class="sw">
+  <div class="s"><i style="background:#0A0C0B"></i><div>void<span>#0A0C0B · bg</span></div></div>
+  <div class="s"><i style="background:#121614"></i><div>surface<span>#121614 · panel</span></div></div>
+  <div class="s"><i style="background:#2A332E"></i><div>line<span>#2A332E · border</span></div></div>
+  <div class="s"><i style="background:#7C8A82"></i><div>muted<span>#7C8A82 · label</span></div></div>
+  <div class="s"><i style="background:#D7DED9"></i><div>fg<span>#D7DED9 · text</span></div></div>
+  <div class="s"><i style="background:#B8F35A"></i><div>signal<span>#B8F35A · focus</span></div></div>
+  <div class="s"><i style="background:#FF4D4D"></i><div>target<span>#FF4D4D · live</span></div></div>
+  <div class="s"><i style="background:#FFB020"></i><div>amber<span>#FFB020 · warn</span></div></div>
+  <div class="s"><i style="background:#5CE1E6"></i><div>net<span>#5CE1E6 · vpn/ip</span></div></div>
+</div>
+
+<h2>TOKEN</h2>
+<table>
+  <tr><td>radius</td><td>4px: jendela, launcher, notifikasi. Chip di bar 2px.</td></tr>
+  <tr><td>gaps / border</td><td>8 / focus-ring 1px signal, inactive line. Urgent → target.</td></tr>
+  <tr><td>shadow</td><td>keras, offset 3·3, tanpa blur.</td></tr>
+  <tr><td>blur / opacity</td><td>tanpa blur. Terminal 0.96.</td></tr>
+  <tr><td>font</td><td>JetBrains Mono 11 di semua lapisan.</td></tr>
+  <tr><td>animasi</td><td>spring damping 1.0 (tanpa overshoot), open 140ms.</td></tr>
+</table>
+
+<h2>ATURAN</h2>
+<div class="rules">
+  <div class="rule"><b>Satu aksen</b><p>Signal lime hanya untuk fokus, workspace aktif, seleksi, dan prompt.</p></div>
+  <div class="rule"><b>Merah = target</b><p>Merah dipakai hanya untuk IP target, error, dan urgent. Tidak pernah dekoratif.</p></div>
+  <div class="rule"><b>Konteks selalu terlihat</b><p>Engagement, IP VPN, dan target ada di bar dan prompt (`target -e op ip`).</p></div>
+  <div class="rule"><b>OPSEC</b><p>Password manager diblok dari screencast via window-rule niri.</p></div>
+</div>
+</div>
+</body>
+</html>

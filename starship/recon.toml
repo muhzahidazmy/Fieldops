@@ -1,0 +1,82 @@
+# RECON prompt: matches the design mockup:
+#    op:htb-sea  tun0 10.10.14.7 tgt 10.10.11.28 ~/ops/sea main
+#   ❯
+# Every context slot always renders (dim placeholder when empty). State: bin/target → ~/.cache/recon
+add_newline = true
+command_timeout = 600
+format = """
+${custom.op}${custom.op_none}${custom.vpn}${custom.vpn_down}${custom.target}${custom.target_none}$directory$git_branch$git_status$python$cmd_duration
+$status$character"""
+
+[custom.op]
+command = "cat ~/.cache/recon/engagement"
+when = "test -s ~/.cache/recon/engagement"
+shell = ["sh"]
+format = "[ op:$output ](bold fg:#0A0C0B bg:#B8F35A) "
+
+[custom.op_none]
+when = "! test -s ~/.cache/recon/engagement"
+shell = ["sh"]
+format = "[ op:- ](fg:#6B7872 bg:#1B211E) "
+
+[custom.vpn]
+command = "sh ~/.config/quickshell/recon/scripts/vpn.sh"
+when = "test -n \"$(sh ~/.config/quickshell/recon/scripts/vpn.sh)\""
+shell = ["sh"]
+format = "[$output](fg:#5CE1E6) "
+
+[custom.vpn_down]
+when = "test -z \"$(sh ~/.config/quickshell/recon/scripts/vpn.sh)\""
+shell = ["sh"]
+format = "[vpn down](fg:#FF4D4D) "
+
+[custom.target]
+command = "cat ~/.cache/recon/target"
+when = "test -s ~/.cache/recon/target"
+shell = ["sh"]
+format = "[tgt ](fg:#8A978F)[$output](bold fg:#FF4D4D) "
+
+[custom.target_none]
+when = "! test -s ~/.cache/recon/target"
+shell = ["sh"]
+format = "[tgt -](fg:#6B7872) "
+
+[directory]
+style = "fg:#D7DED9"
+truncation_length = 3
+truncate_to_repo = false
+format = "[$path]($style)[$read_only]($read_only_style) "
+read_only = " ro"
+read_only_style = "fg:#FFB020"
+
+[git_branch]
+symbol = ""
+style = "fg:#8A978F"
+format = "[$symbol$branch]($style) "
+
+[git_status]
+style = "fg:#FFB020"
+format = "[$all_status$ahead_behind]($style) "
+
+[python]
+symbol = "py "
+style = "fg:#8A978F"
+format = "[$symbol$virtualenv]($style) "
+detect_extensions = []
+detect_files = []
+
+[cmd_duration]
+min_time = 3000
+style = "fg:#8A978F"
+format = "[$duration]($style)"
+
+[status]
+disabled = false
+symbol = "✗ "
+style = "fg:#FF4D4D"
+format = "[$status]($style) "
+
+[character]
+success_symbol = "[❯](bold fg:#B8F35A)"
+error_symbol = "[❯](bold fg:#FF4D4D)"
+vimcmd_symbol = "[❮](fg:#FFB020)"

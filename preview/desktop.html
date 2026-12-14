@@ -1,0 +1,713 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pentester Desktop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bar-h:30px;--gap:8px;--radius:4px;--ring:1px;--topacity:.96}
+#screen[data-theme="recon"]{
+  --bg:#0A0C0B;--panel:#121614;--panel2:#1B211E;--line:#2A332E;--dim:#74827A;--muted:#8A978F;--fg:#D7DED9;--hi:#F0F4F1;
+  --accent:#B8F35A;--on-accent:#0A0C0B;--danger:#FF4D4D;--warn:#FFB020;--net:#5CE1E6;--ok:#B8F35A;--shadow:3px 3px 0 #000;--backdrop:#060807;
+}
+#screen[data-theme="redacted"]{
+  --bg:#141110;--panel:#1C1816;--panel2:#26201D;--line:#3A322D;--dim:#8A7C70;--muted:#A89C8E;--fg:#E8E2D6;--hi:#F6F2EA;
+  --accent:#E5322D;--on-accent:#F6F2EA;--danger:#E5322D;--warn:#D9A441;--net:#8FB8A8;--ok:#9DB07A;--shadow:none;--backdrop:#0C0A09;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000}
+body{font:12px/1.5 "JetBrains Mono",ui-monospace,monospace;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+#screen{position:fixed;inset:0;background:var(--bg);color:var(--fg);overflow:hidden;transition:background .2s}
+
+/* wallpaper */
+#wall{position:absolute;inset:0;pointer-events:none}
+#wall::before{content:"";position:absolute;inset:0;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:48px 48px;opacity:.3;mask-image:radial-gradient(ellipse at 70% 65%,#000,transparent 72%)}
+#wall .wm{position:absolute;right:4%;bottom:9%;text-align:right;font-weight:800;font-size:clamp(44px,10vw,140px);line-height:.85;color:var(--panel);letter-spacing:-.03em}
+#wall .wm small{display:block;font-size:max(11px,.12em);letter-spacing:.32em;color:var(--line);font-weight:500;margin-top:10px}
+[data-theme="redacted"] #wall::before{opacity:.12}
+[data-theme="redacted"] #wall .wm{letter-spacing:.04em}
+
+/* bar */
+#bar{position:absolute;left:0;right:0;top:0;height:var(--bar-h);display:flex;align-items:stretch;background:var(--bg);border-bottom:1px solid var(--line);z-index:20;font-size:12px;user-select:none}
+#screen.bar-bottom #bar{top:auto;bottom:0;border-bottom:0;border-top:calc(var(--ring) + 1px) solid var(--line)}
+.seg{display:flex;align-items:center;gap:9px;padding:0 12px;border-right:1px solid var(--line);white-space:nowrap}
+.seg.end{border-right:0;border-left:1px solid var(--line)}
+button.seg:hover{background:var(--panel)}
+.grow{flex:1;min-width:0}
+.k{color:var(--muted)}
+.ws{gap:4px;padding:0 8px}
+.ws button{min-width:26px;height:20px;padding:0 4px;color:var(--dim);border-radius:2px}
+.ws button.occ{color:var(--muted)}
+.ws button:hover{color:var(--fg);background:var(--panel2)}
+.ws button.on{background:var(--accent);color:var(--on-accent);font-weight:700}
+[data-theme="redacted"] .ws button.on{background:none;color:var(--hi);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:5px}
+.class-cell{display:none;background:var(--accent);color:var(--on-accent);font-weight:800;letter-spacing:.14em;align-items:center;padding:0 12px}
+[data-theme="redacted"] .class-cell{display:flex}
+.opchip{background:var(--accent);color:var(--on-accent);font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+[data-theme="redacted"] .opchip{background:none;color:var(--hi);text-transform:none}
+[data-theme="redacted"] .opchip::before{content:"▌";color:var(--accent);margin-right:-4px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.dot.off{background:var(--danger)}
+.net{color:var(--net)}
+.tgt{color:var(--danger);font-weight:700}
+[data-theme="redacted"] .tgt{color:var(--bg);background:var(--fg);padding:0 5px}
+.wtitle{color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.rec{color:var(--danger);font-weight:700}
+.badge{background:var(--accent);color:var(--on-accent);font-weight:700;font-size:11px;padding:0 5px;border-radius:2px;min-width:16px;text-align:center}
+.ico{width:14px;height:14px;display:block;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:square}
+
+/* stage */
+#stage{position:absolute;left:0;right:0;top:var(--bar-h);bottom:0;overflow:hidden}
+#screen.bar-bottom #stage{top:0;bottom:var(--bar-h)}
+#strip{position:absolute;top:0;left:0;height:100%;transition:transform .2s cubic-bezier(.2,.9,.1,1)}
+#screen.noanim #strip,#screen.noanim .win{transition:none}
+.win{position:absolute;display:flex;flex-direction:column;background:var(--bg);border-radius:var(--radius);
+  outline:var(--ring) solid var(--line);outline-offset:0;box-shadow:var(--shadow);overflow:hidden;
+  transition:left .2s cubic-bezier(.2,.9,.1,1),width .2s cubic-bezier(.2,.9,.1,1),opacity .14s,transform .14s}
+.win.focus{outline-color:var(--accent)}
+.win.urgent{outline-color:var(--warn)}
+.win.term{background:color-mix(in srgb,var(--bg) calc(var(--topacity)*100%),transparent)}
+.win.opening{opacity:0;transform:scale(.97)}
+.whead{flex:none;height:26px;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--line);color:var(--muted);font-size:11px;background:var(--panel)}
+.win.focus .whead{color:var(--fg)}
+[data-theme="redacted"] .whead{text-transform:uppercase;letter-spacing:.08em;background:var(--bg)}
+.whead .sec{color:var(--accent);font-weight:700;display:none}
+[data-theme="redacted"] .whead .sec{display:inline}
+.whead .x{margin-left:auto;color:var(--dim);padding:2px 4px}
+.whead .x:hover{color:var(--danger)}
+.wbody{flex:1;min-height:0;overflow:auto;position:relative}
+.wbody::-webkit-scrollbar{width:8px}.wbody::-webkit-scrollbar-thumb{background:var(--line)}
+.empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:var(--muted);gap:6px;pointer-events:none}
+.empty b{color:var(--fg);font-size:14px}
+kbd{font:inherit;font-size:11px;border:1px solid var(--line);border-bottom-width:2px;padding:0 5px;border-radius:3px;color:var(--fg);background:var(--panel)}
+
+/* terminal */
+.term .wbody{padding:12px 16px;font-size:12px;line-height:1.6;cursor:text}
+.tl{white-space:pre-wrap;word-break:break-word}
+.tin{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 6px}
+.tin input{flex:1;min-width:120px;background:none;border:0;outline:0;color:var(--hi);caret-color:var(--accent)}
+.pchip{background:var(--accent);color:var(--on-accent);font-weight:700;padding:0 4px}
+[data-theme="redacted"] .pchip{background:none;color:var(--hi);padding:0}
+[data-theme="redacted"] .pchip::before{content:"▌";color:var(--accent)}
+.pc{color:var(--accent);font-weight:700}
+.c-ok{color:var(--ok)}.c-warn{color:var(--warn)}.c-bad{color:var(--danger)}.c-net{color:var(--net)}.c-mut{color:var(--muted)}.c-dim{color:var(--dim)}.c-b{font-weight:700;color:var(--hi)}
+
+/* notes */
+.notes{padding:14px 16px}
+.notes h3{font-size:13px;color:var(--hi);margin-bottom:10px}
+.frow{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.frow span.t{flex:1}
+.frow button{color:var(--dim)}.frow button:hover{color:var(--danger)}
+.sev{font-size:11px;font-weight:700;padding:1px 7px;border-radius:2px}
+.sev.CRIT{background:var(--danger);color:var(--bg)}
+[data-theme="redacted"] .sev.CRIT{color:var(--hi)}
+.sev.HIGH{background:var(--warn);color:var(--bg)}
+.sev.MED{border:1px solid var(--net);color:var(--net)}
+.sev.LOW{border:1px solid var(--line);color:var(--muted)}
+.addf{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.field{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:6px 10px;outline:0;min-width:0}
+.field:focus{border-color:var(--accent)}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:var(--radius);padding:6px 12px}
+.btn:hover{border-color:var(--muted)}
+.btn.pri{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
+
+/* proxy */
+.ptable{width:100%;border-collapse:collapse;font-size:12px}
+.ptable th{position:sticky;top:0;background:var(--panel);text-align:left;color:var(--muted);font-weight:500;padding:6px 10px;border-bottom:1px solid var(--line)}
+.ptable td{padding:5px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ptable tr.r{cursor:pointer}.ptable tr.r:hover td{background:var(--panel)}
+.ptable tr.sel td{background:var(--panel2)}
+.pdetail{border-top:1px solid var(--line);padding:12px 16px;white-space:pre-wrap;color:var(--muted);font-size:12px}
+.pdetail b{color:var(--hi)}
+
+/* monitor */
+.mon{padding:14px 16px;display:grid;gap:12px}
+.meter{display:grid;grid-template-columns:44px 1fr 48px;align-items:center;gap:10px}
+.track{height:10px;background:var(--panel2);border-radius:2px;overflow:hidden}
+.fill{height:100%;background:var(--accent);transition:width .6s}
+.fill.w{background:var(--warn)}
+.spark{display:flex;align-items:flex-end;gap:2px;height:46px;border-bottom:1px solid var(--line)}
+.spark i{flex:1;background:var(--net);opacity:.8;transition:height .6s}
+.proc{width:100%;border-collapse:collapse}
+.proc td,.proc th{padding:3px 6px;text-align:left;font-weight:400}
+.proc th{color:var(--muted);border-bottom:1px solid var(--line)}
+
+/* settings */
+.set{display:grid;grid-template-columns:170px 1fr;height:100%}
+.snav{border-right:1px solid var(--line);padding:10px 8px;display:flex;flex-direction:column;gap:2px;background:var(--panel)}
+.snav button{text-align:left;padding:7px 10px;border-radius:var(--radius);color:var(--muted)}
+.snav button:hover{color:var(--fg);background:var(--panel2)}
+.snav button.on{color:var(--on-accent);background:var(--accent);font-weight:700}
+.spage{padding:18px 22px;overflow:auto}
+.spage h2{font-size:16px;color:var(--hi);margin-bottom:4px}
+.spage .sub{color:var(--muted);margin-bottom:16px}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line)}
+.srow label{display:block}
+.srow small{display:block;color:var(--muted);font-size:11px}
+.srow input[type=range]{width:170px;accent-color:var(--accent)}
+.srow .val{min-width:42px;text-align:right;color:var(--hi)}
+.themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:8px}
+.tcard{border:2px solid var(--line);border-radius:var(--radius);overflow:hidden;text-align:left}
+.tcard.on{border-color:var(--accent)}
+.tcard .pv{height:92px;position:relative;padding:10px}
+.tcard .pv i{position:absolute;border-radius:2px}
+.tcard .nm{padding:8px 10px;border-top:1px solid var(--line);font-weight:700}
+.tcard .nm small{display:block;font-weight:400;color:var(--muted)}
+.sw{width:38px;height:22px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);position:relative;flex:none;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--muted);transition:transform .15s,background .15s}
+.sw.on{background:var(--accent);border-color:var(--accent)}
+.sw.on::after{transform:translateX(16px);background:var(--on-accent)}
+.seg2{display:flex;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.seg2 button{padding:5px 12px;color:var(--muted)}
+.seg2 button.on{background:var(--accent);color:var(--on-accent);font-weight:700}
+.kbtable{width:100%;border-collapse:collapse}
+.kbtable td{padding:7px 0;border-bottom:1px solid var(--line)}
+.kbtable td:last-child{text-align:right}
+
+/* popups */
+.pop{position:absolute;z-index:40;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);display:none}
+.pop.show{display:block;animation:pin .14s ease-out}
+@keyframes pin{from{opacity:0;transform:translateY(-4px)}}
+#launcher{left:50%;top:18%;width:min(520px,calc(100% - 32px));transform:translateX(-50%);border-width:var(--ring);border-color:var(--accent)}
+#launcher.show{animation:none}
+#launcher .lin{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+#launcher .lin span{color:var(--accent);font-weight:700}
+#launcher input{flex:1;background:none;border:0;outline:0;font-size:14px;color:var(--hi)}
+#litems{max-height:330px;overflow:auto;padding:6px}
+.li{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:var(--radius);color:var(--fg)}
+.li small{color:var(--muted)}
+.li.sel{background:var(--accent);color:var(--on-accent)}
+.li.sel small{color:var(--on-accent);opacity:.8}
+
+#cc{right:8px;width:330px;padding:14px;max-height:calc(100% - var(--bar-h) - 16px);overflow:auto}
+#screen:not(.bar-bottom) #cc,#screen:not(.bar-bottom) #keys{top:calc(var(--bar-h) + 6px)}
+#screen.bar-bottom #cc,#screen.bar-bottom #keys{bottom:calc(var(--bar-h) + 6px)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel2);text-align:left}
+.tile small{color:var(--muted);font-size:11px}
+.tile.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.tile.on small{color:var(--on-accent);opacity:.8}
+.slid{display:grid;grid-template-columns:40px 1fr 34px;align-items:center;gap:10px;margin-top:12px}
+.slid input{accent-color:var(--accent)}
+.cch{display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px;color:var(--muted)}
+.nitem{padding:9px 10px;border:1px solid var(--line);border-radius:var(--radius);margin-bottom:6px;background:var(--bg)}
+.nitem b{display:block;color:var(--hi)}
+.nitem small{color:var(--muted)}
+.ccfoot{display:flex;gap:8px;margin-top:14px}
+.ccfoot .btn{flex:1}
+#keys{right:8px;width:320px;padding:14px}
+
+#toasts{position:absolute;right:12px;z-index:45;display:flex;flex-direction:column;gap:8px;width:min(300px,calc(100% - 24px))}
+#screen:not(.bar-bottom) #toasts{top:calc(var(--bar-h) + 10px)}
+#screen.bar-bottom #toasts{top:12px}
+.toast{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;box-shadow:var(--shadow);animation:tin .2s ease-out}
+.toast.bad{border-color:var(--danger)}
+.toast b{display:block;color:var(--hi)}
+.toast.bad b{color:var(--danger)}
+.toast small{color:var(--muted)}
+@keyframes tin{from{opacity:0;transform:translateX(16px)}}
+
+#overview{position:absolute;inset:0;z-index:30;background:var(--backdrop);display:none;padding:56px 6% 40px;overflow:auto}
+#overview.show{display:block;animation:pin .16s ease-out}
+#overview h4{color:var(--muted);font-weight:500;letter-spacing:.2em;margin-bottom:18px}
+.ovws{display:flex;gap:14px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:var(--radius);margin-bottom:12px;cursor:pointer;min-height:96px}
+.ovws:hover{border-color:var(--muted)}
+.ovws.on{border-color:var(--accent)}
+.ovws .n{width:40px;font-size:18px;font-weight:800;color:var(--dim)}
+.ovws.on .n{color:var(--accent)}
+.ovcard{height:70px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:8px 10px;color:var(--muted);overflow:hidden}
+.ovcard b{display:block;color:var(--fg)}
+
+#lock{position:absolute;inset:0;z-index:60;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+#lock.show{display:flex}
+#lock .big{font-size:clamp(64px,12vw,140px);font-weight:800;color:var(--hi);line-height:1;letter-spacing:-.03em}
+#lock .sub{color:var(--muted);letter-spacing:.2em}
+#lock .stamp{display:none;border:3px solid var(--accent);color:var(--accent);font-weight:800;letter-spacing:.14em;padding:4px 16px;transform:rotate(-6deg);margin-bottom:10px}
+[data-theme="redacted"] #lock .stamp{display:block}
+#lock input{margin-top:24px;width:260px;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px;outline:0;color:var(--hi)}
+#lock input:focus{border-color:var(--accent)}
+#lock .hint{color:var(--dim);font-size:11px}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:70;transition:opacity .25s}
+
+@media (max-width:760px){
+  .hide-sm,#bop,.class-cell{display:none!important}
+  .seg{padding:0 9px}
+  .ws button{min-width:20px}
+  #wsbar{flex:1}
+  .set{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .snav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}
+  .snav button{white-space:nowrap}
+  #cc,#keys{left:8px;right:8px;width:auto}
+}
+</style>
+</head>
+<body>
+<div id="screen" data-theme="recon">
+  <div id="wall"><div class="wm"><span id="wmname">RECON</span><small id="wmsub">FIELD OPS · NIRI</small></div></div>
+
+  <div id="bar">
+    <div class="class-cell">EYES ONLY</div>
+    <div class="seg ws" id="wsbar"></div>
+    <button class="seg opchip" id="bop" title="Atur engagement"></button>
+    <button class="seg hide-sm" id="bvpn" title="Toggle VPN"><span class="dot" id="vdot"></span><span class="k">tun0</span><span class="net" id="vip"></span></button>
+    <button class="seg" id="btgt" title="Atur target"><span class="k">tgt</span><span class="tgt" id="tgtv"></span></button>
+    <div class="seg grow hide-sm" style="border-right:0"><span class="wtitle" id="wtitle"></span></div>
+    <div class="seg end rec" id="brec" style="display:none">● REC</div>
+    <div class="seg end hide-sm"><span class="k">cpu</span><span id="bcpu">0%</span><span class="k">mem</span><span id="bmem">0G</span></div>
+    <button class="seg end hide-sm" id="bkeys" title="Shortcut">?</button>
+    <button class="seg end" id="bcc" title="Control center"><svg class="ico" viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12"/><circle cx="5" cy="4" r="1.5"/><circle cx="11" cy="8" r="1.5"/><circle cx="7" cy="12" r="1.5"/></svg><span class="badge" id="nbadge" style="display:none">0</span></button>
+    <div class="seg end" id="clock"></div>
+  </div>
+
+  <div id="stage"><div id="strip"></div><div class="empty" id="empty" style="display:none"><b>Workspace kosong</b><span><kbd>Alt</kbd> <kbd>Enter</kbd> terminal · <kbd>Alt</kbd> <kbd>D</kbd> launcher</span></div></div>
+
+  <div class="pop" id="launcher">
+    <div class="lin"><span id="lprompt">run ❯</span><input id="lq" placeholder="cari aplikasi atau aksi…" autocomplete="off"></div>
+    <div id="litems"></div>
+  </div>
+
+  <div class="pop" id="cc">
+    <div class="tiles">
+      <button class="tile" data-t="vpn"><b>VPN</b><small id="ccvpn"></small></button>
+      <button class="tile" data-t="dnd"><b>Jangan ganggu</b><small id="ccdnd"></small></button>
+      <button class="tile" data-t="rec"><b>Rekam sesi</b><small id="ccrec"></small></button>
+      <button class="tile" data-t="opsec"><b>OPSEC</b><small id="ccopsec"></small></button>
+    </div>
+    <div class="slid"><span class="k">vol</span><input type="range" min="0" max="100" value="60" id="vol"><span id="volv">60</span></div>
+    <div class="slid"><span class="k">brt</span><input type="range" min="10" max="100" value="80" id="brt"><span id="brtv">80</span></div>
+    <div class="cch"><span>NOTIFIKASI</span><button class="k" id="nclear">hapus</button></div>
+    <div id="nlist"></div>
+    <div class="ccfoot">
+      <button class="btn" id="ccshot">Screenshot</button>
+      <button class="btn" id="ccset">Setelan</button>
+      <button class="btn pri" id="cclock">Kunci</button>
+    </div>
+  </div>
+
+  <div class="pop" id="keys">
+    <table class="kbtable" id="kbt"></table>
+  </div>
+
+  <div id="toasts"></div>
+  <div id="overview"><h4>OVERVIEW · klik workspace</h4><div id="ovlist"></div></div>
+  <div id="lock">
+    <div class="stamp">EYES ONLY</div>
+    <div class="big" id="lclock"></div>
+    <div class="sub" id="lsub"></div>
+    <input id="lpass" type="password" placeholder="ketik apa saja + Enter" autocomplete="off">
+    <div class="hint">mockup: tidak ada password yang diperiksa</div>
+  </div>
+  <div id="flash"></div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), screen=$('#screen');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const THEMES={
+  recon:{name:'RECON',sub:'FIELD OPS · NIRI',gap:8,radius:4,ring:1,bar:'top',prompt:'❯',lp:'run ❯'},
+  redacted:{name:'REDACTED',sub:'EYES ONLY · NIRI',gap:12,radius:0,ring:2,bar:'bottom',prompt:'§',lp:'§'}
+};
+const S={theme:'recon',op:'htb-sea',target:'10.10.11.28',vpn:true,vpnIp:'10.10.14.7',dnd:false,rec:false,opsec:true,anim:true,
+  ws:1,wins:{},order:{1:[],2:[],3:[],4:[],5:[]},focus:{},scroll:{1:0,2:0,3:0,4:0,5:0},notifs:[],unread:0,nid:0,setPage:'look',
+  findings:[{t:'WonderCMS stored XSS → RCE',s:'CRIT'},{t:'bcrypt hash di data/database.js',s:'HIGH'},{t:'Monitor internal 127.0.0.1:8080',s:'MED'}]};
+let wid=0;
+const WIDTHS=[1/3,1/2,2/3,1];
+
+/* ---------- apps ---------- */
+const APPS={
+  terminal:{name:'terminal',desc:'ghostty',w:1/2,term:true},
+  notes:{name:'findings',desc:'catatan temuan',w:1/3},
+  proxy:{name:'proxy',desc:'riwayat HTTP',w:2/3},
+  monitor:{name:'monitor',desc:'cpu · mem · proses',w:1/2},
+  settings:{name:'setelan',desc:'tema, layout, engagement',w:2/3},
+};
+const ACTIONS=[
+  {n:'Kunci layar',d:'Alt+Esc',f:()=>lock()},
+  {n:'Overview',d:'Alt+O',f:()=>toggleOverview()},
+  {n:'Screenshot',d:'aksi',f:()=>shot()},
+  {n:'Ganti tema → RECON',d:'tema',f:()=>setTheme('recon')},
+  {n:'Ganti tema → REDACTED',d:'tema',f:()=>setTheme('redacted')},
+  {n:'Toggle VPN',d:'jaringan',f:()=>toggle('vpn')},
+];
+
+function openApp(app,ws=S.ws,opts={}){
+  const id=++wid, A=APPS[app];
+  const w={id,app,ws,w:opts.w||A.w,title:A.name};
+  S.wins[id]=w;
+  const o=S.order[ws], fi=o.indexOf(S.focus[ws]);
+  o.splice(fi<0?o.length:fi+1,0,id);
+  const el=document.createElement('div');
+  el.className='win opening'+(A.term?' term':'');
+  el.innerHTML=`<div class="whead"><span class="sec"></span><span class="tt"></span><button class="x" title="Tutup (Alt+Q)">✕</button></div><div class="wbody"></div>`;
+  el.addEventListener('mousedown',()=>{ if(S.focus[w.ws]!==id) focusWin(id); });
+  el.querySelector('.x').onclick=e=>{e.stopPropagation();closeWin(id)};
+  w.el=el; w.body=el.querySelector('.wbody');
+  $('#strip').appendChild(el);
+  INIT[app]&&INIT[app](w,opts);
+  if(ws===S.ws) S.focus[ws]=id;
+  layout(); requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('opening')));
+  if(ws===S.ws) focusInner(w);
+  return w;
+}
+function closeWin(id){
+  const w=S.wins[id]; if(!w) return;
+  const o=S.order[w.ws], i=o.indexOf(id); o.splice(i,1);
+  w.el.classList.add('opening'); setTimeout(()=>w.el.remove(),140);
+  if(w.timer) clearInterval(w.timer);
+  delete S.wins[id];
+  if(S.focus[w.ws]===id) S.focus[w.ws]=o[Math.max(0,i-1)];
+  layout();
+}
+function focusWin(id){const w=S.wins[id]; if(!w) return; S.focus[w.ws]=id; layout(); focusInner(w);}
+function focusInner(w){ if(w&&w.input) setTimeout(()=>w.input.focus({preventScroll:true}),0); }
+function cur(){return S.wins[S.focus[S.ws]]}
+
+/* ---------- layout (niri scrolling columns) ---------- */
+function layout(){
+  const st=$('#stage'), W=st.clientWidth, H=st.clientHeight, g=S.gap, narrow=W<700;
+  let x=g; const o=S.order[S.ws];
+  Object.values(S.wins).forEach(w=>{ w.el.style.display=w.ws===S.ws?'':'none'; });
+  let fl=0,fr=0;
+  o.forEach(id=>{
+    const w=S.wins[id], cw=narrow?W-2*g:Math.round(w.w*(W-g)-g);
+    Object.assign(w.el.style,{left:x+'px',top:g+'px',width:cw+'px',height:(H-2*g)+'px'});
+    w.el.classList.toggle('focus',S.focus[S.ws]===id);
+    w.el.querySelector('.sec').textContent='§'+(o.indexOf(id)+1);
+    w.el.querySelector('.tt').textContent=w.title;
+    if(S.focus[S.ws]===id){fl=x;fr=x+cw;}
+    x+=cw+g;
+  });
+  let sc=S.scroll[S.ws];
+  if(fl-g<sc) sc=fl-g; if(fr+g>sc+W) sc=fr+g-W;
+  sc=Math.max(0,Math.min(sc,Math.max(0,x-W)));
+  S.scroll[S.ws]=sc; $('#strip').style.transform=`translateX(${-sc}px)`;
+  $('#empty').style.display=o.length?'none':'grid';
+  renderBar();
+}
+
+/* ---------- bar ---------- */
+function renderBar(){
+  $('#wsbar').innerHTML=[1,2,3,4,5].map(n=>{
+    const lab=S.theme==='redacted'?['I','II','III','IV','V'][n-1]:'0'+n;
+    return `<button data-ws="${n}" class="${n===S.ws?'on':''} ${S.order[n].length?'occ':''}">${lab}</button>`}).join('');
+  $('#bop').textContent=S.op?'op:'+S.op:'op:-';
+  $('#vdot').classList.toggle('off',!S.vpn);
+  $('#vip').textContent=S.vpn?S.vpnIp:'down';
+  $('#tgtv').textContent=S.target||'-';
+  const c=cur(); $('#wtitle').textContent=c?`${c.title} · ${APPS[c.app].desc}`:'';
+  $('#brec').style.display=S.rec?'flex':'none';
+  $('#nbadge').style.display=S.unread?'block':'none'; $('#nbadge').textContent=S.unread;
+}
+$('#wsbar').onclick=e=>{const b=e.target.closest('button'); if(b) goWs(+b.dataset.ws)};
+function goWs(n){ if(n===S.ws) return; S.ws=n; layout(); focusInner(cur()); if($('#overview').classList.contains('show')) toggleOverview(); }
+$('#bop').onclick=()=>openSettings('op');
+$('#btgt').onclick=()=>openSettings('op');
+$('#bvpn').onclick=()=>toggle('vpn');
+$('#bcc').onclick=e=>{e.stopPropagation();togglePop('#cc')};
+$('#bkeys').onclick=e=>{e.stopPropagation();togglePop('#keys')};
+
+function tick(){
+  const d=new Date(), hh=String(d.getHours()).padStart(2,'0'), mm=String(d.getMinutes()).padStart(2,'0');
+  const uh=String(d.getUTCHours()).padStart(2,'0');
+  const mon=['JAN','FEB','MAR','APR','MEI','JUN','JUL','AGU','SEP','OKT','NOV','DES'][d.getMonth()];
+  $('#clock').innerHTML=S.theme==='redacted'?`${d.getDate()} ${mon} · ${hh}:${mm}`:`<span class="k hide-sm">utc ${uh}:${mm}</span>&nbsp;${hh}:${mm}`;
+  $('#lclock').textContent=`${hh}:${mm}`;
+}
+let cpu=22,mem=6.1;
+function sysTick(){cpu=Math.max(3,Math.min(97,cpu+(Math.random()*16-8)));mem=Math.max(4,Math.min(28,mem+(Math.random()*.6-.3)));
+  $('#bcpu').textContent=Math.round(cpu)+'%';$('#bmem').textContent=mem.toFixed(1)+'G';}
+setInterval(tick,1000);setInterval(sysTick,1500);
+
+/* ---------- toggles & theme ---------- */
+function toggle(k){
+  S[k]=!S[k];
+  if(k==='vpn') notify(S.vpn?'VPN tersambung':'VPN terputus',S.vpn?`tun0 ${S.vpnIp}`:'trafik keluar lewat wlan0',!S.vpn);
+  if(k==='rec') notify(S.rec?'Perekaman sesi aktif':'Perekaman dihentikan',S.rec?'asciinema → ~/ops/'+(S.op||'session')+'/rec.cast':'tersimpan');
+  if(k==='opsec') notify('OPSEC '+(S.opsec?'aktif':'mati'),S.opsec?'password manager diblok dari screencast':'semua jendela bisa direkam',!S.opsec);
+  syncUI();
+}
+function syncUI(){
+  screen.dataset.theme=S.theme;
+  const r=document.documentElement.style;
+  screen.style.setProperty('--gap',S.gap+'px');screen.style.setProperty('--radius',S.radius+'px');screen.style.setProperty('--ring',S.ring+'px');
+  screen.style.setProperty('--topacity',S.topacity);
+  screen.classList.toggle('bar-bottom',S.bar==='bottom');
+  screen.classList.toggle('noanim',!S.anim);
+  $('#wmname').textContent=THEMES[S.theme].name;$('#wmsub').textContent=THEMES[S.theme].sub;
+  $('#lprompt').textContent=THEMES[S.theme].lp;
+  document.querySelectorAll('.tile').forEach(t=>{const k=t.dataset.t;t.classList.toggle('on',!!S[k]);});
+  $('#ccvpn').textContent=S.vpn?'tun0 '+S.vpnIp:'terputus';$('#ccdnd').textContent=S.dnd?'aktif':'mati';
+  $('#ccrec').textContent=S.rec?'merekam':'mati';$('#ccopsec').textContent=S.opsec?'blok screencast':'mati';
+  $('#lsub').textContent=(S.theme==='redacted'?'OP/':'OP:')+(S.op||'-').toUpperCase()+' · TERKUNCI';
+  Object.values(S.wins).forEach(w=>w.refresh&&w.refresh());
+  layout(); tick();
+}
+function setTheme(t){
+  const T=THEMES[t]; Object.assign(S,{theme:t,gap:T.gap,radius:T.radius,ring:T.ring,bar:T.bar});
+  syncUI(); notify('Tema: '+T.name,'gaps '+T.gap+' · radius '+T.radius+' · ring '+T.ring+'px · bar '+(T.bar==='top'?'atas':'bawah'));
+}
+document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>toggle(t.dataset.t));
+
+/* ---------- notifications ---------- */
+function notify(title,body,bad){
+  const n={id:++S.nid,title,body,bad,time:new Date()}; S.notifs.unshift(n); S.notifs=S.notifs.slice(0,20);
+  if(!$('#cc').classList.contains('show')) S.unread++;
+  renderNotifs(); renderBar();
+  if(S.dnd) return;
+  const t=document.createElement('div'); t.className='toast'+(bad?' bad':'');
+  t.innerHTML=`<b>${esc(title)}</b><small>${esc(body)}</small>`;
+  t.onclick=()=>t.remove();
+  $('#toasts').prepend(t); setTimeout(()=>t.remove(),4500);
+}
+function renderNotifs(){
+  $('#nlist').innerHTML=S.notifs.length?S.notifs.map(n=>`<div class="nitem"><b>${esc(n.title)}</b><small>${esc(n.body)} · ${n.time.toTimeString().slice(0,5)}</small></div>`).join(''):'<div class="k" style="padding:6px 0">Belum ada notifikasi.</div>';
+}
+$('#nclear').onclick=()=>{S.notifs=[];renderNotifs()};
+
+/* ---------- popups ---------- */
+function closePops(except){document.querySelectorAll('.pop.show').forEach(p=>{if(p.id!==except)p.classList.remove('show')})}
+function togglePop(sel){
+  const p=$(sel), was=p.classList.contains('show'); closePops();
+  if(!was){p.classList.add('show'); if(sel==='#cc'){S.unread=0;renderBar();renderNotifs();}}
+}
+document.addEventListener('mousedown',e=>{ if(!e.target.closest('.pop')&&!e.target.closest('#bcc')&&!e.target.closest('#bkeys')) closePops(); });
+$('#ccset').onclick=()=>{closePops();openSettings('look')};
+$('#cclock').onclick=()=>{closePops();lock()};
+$('#ccshot').onclick=()=>{closePops();shot()};
+['vol','brt'].forEach(k=>$('#'+k).oninput=e=>{$('#'+k+'v').textContent=e.target.value; if(k==='brt') screen.style.filter=`brightness(${.55+e.target.value/220})`;});
+
+/* launcher */
+let lsel=0,litems=[];
+function openLauncher(){closePops();const L=$('#launcher');L.classList.add('show');$('#lq').value='';renderL();$('#lq').focus();}
+function renderL(){
+  const q=$('#lq').value.toLowerCase();
+  litems=[...Object.entries(APPS).map(([k,a])=>({n:a.name,d:a.desc,f:()=>openApp(k)})),...ACTIONS].filter(i=>(i.n+' '+i.d).toLowerCase().includes(q));
+  lsel=Math.min(lsel,Math.max(0,litems.length-1));
+  $('#litems').innerHTML=litems.map((i,k)=>`<div class="li ${k===lsel?'sel':''}" data-i="${k}"><span>${esc(i.n)}</span><small>${esc(i.d)}</small></div>`).join('')||'<div class="li"><small>tidak ada hasil</small></div>';
+}
+$('#lq').oninput=()=>{lsel=0;renderL()};
+$('#lq').onkeydown=e=>{
+  if(e.key==='ArrowDown'){lsel=Math.min(lsel+1,litems.length-1);renderL();e.preventDefault()}
+  else if(e.key==='ArrowUp'){lsel=Math.max(lsel-1,0);renderL();e.preventDefault()}
+  else if(e.key==='Enter'&&litems[lsel]){closePops();litems[lsel].f()}
+};
+$('#litems').onmousemove=e=>{const d=e.target.closest('.li');if(d&&d.dataset.i!=null&&+d.dataset.i!==lsel){lsel=+d.dataset.i;renderL()}};
+$('#litems').onclick=e=>{const d=e.target.closest('.li');if(d&&d.dataset.i!=null){closePops();litems[+d.dataset.i].f()}};
+
+/* overview */
+function toggleOverview(){
+  const o=$('#overview'); closePops();
+  if(o.classList.toggle('show')){
+    $('#ovlist').innerHTML=[1,2,3,4,5].map(n=>`<div class="ovws ${n===S.ws?'on':''}" data-ws="${n}"><span class="n">${S.theme==='redacted'?['I','II','III','IV','V'][n-1]:'0'+n}</span>${
+      S.order[n].map(id=>{const w=S.wins[id];return `<div class="ovcard" style="width:${Math.round(w.w*300)}px"><b>${esc(w.title)}</b>${esc(APPS[w.app].desc)}</div>`}).join('')||'<span class="k">kosong</span>'}</div>`).join('');
+  }
+}
+$('#ovlist').onclick=e=>{const d=e.target.closest('.ovws');if(d){goWs(+d.dataset.ws);$('#overview').classList.remove('show')}};
+
+/* lock / shot */
+function lock(){closePops();$('#lock').classList.add('show');$('#lpass').value='';setTimeout(()=>$('#lpass').focus(),50)}
+$('#lpass').onkeydown=e=>{if(e.key==='Enter'){$('#lock').classList.remove('show');focusInner(cur());notify('Sesi dibuka','selamat datang kembali')}};
+function shot(){const f=$('#flash');f.style.opacity=.5;setTimeout(()=>f.style.opacity=0,90);notify('Screenshot tersimpan','~/Pictures/Screenshots/'+(S.op||'shot')+'-'+Date.now().toString().slice(-5)+'.png')}
+
+/* ---------- keybinds ---------- */
+const KB=[['Alt+Enter','terminal baru'],['Alt+D','launcher'],['Alt+Q','tutup jendela'],['Alt+H / L','fokus kiri / kanan'],['Alt+Shift+H / L','geser kolom'],['Alt+R','ganti lebar kolom'],['Alt+1…5','pindah workspace'],['Alt+Shift+1…5','kirim jendela ke workspace'],['Alt+O','overview'],['Alt+,','setelan'],['Alt+Esc','kunci layar'],['Esc','tutup popup']];
+$('#kbt').innerHTML=KB.map(([k,d])=>`<tr><td>${d}</td><td>${k.split(' / ').map(x=>x.split('+').map(p=>`<kbd>${p}</kbd>`).join('+')).join(' / ')}</td></tr>`).join('');
+document.addEventListener('keydown',e=>{
+  if($('#lock').classList.contains('show')) return;
+  if(e.key==='Escape'&&!e.altKey){ if(document.querySelector('.pop.show')||$('#overview').classList.contains('show')){closePops();$('#overview').classList.remove('show');focusInner(cur());e.preventDefault()} return;}
+  if(!e.altKey) return;
+  const k=e.key.toLowerCase(), code=e.code; let h=true;
+  const o=S.order[S.ws], i=o.indexOf(S.focus[S.ws]);
+  if(k==='enter') openApp('terminal');
+  else if(code==='KeyD') openLauncher();
+  else if(code==='KeyQ'){ if(cur()) closeWin(cur().id); }
+  else if(code==='KeyH'||k==='arrowleft'){ if(e.shiftKey&&i>0){[o[i-1],o[i]]=[o[i],o[i-1]];layout()} else if(i>0) focusWin(o[i-1]); }
+  else if(code==='KeyL'||k==='arrowright'){ if(e.shiftKey&&i<o.length-1){[o[i+1],o[i]]=[o[i],o[i+1]];layout()} else if(i<o.length-1) focusWin(o[i+1]); }
+  else if(code==='KeyR'){ const w=cur(); if(w){const j=WIDTHS.findIndex(x=>Math.abs(x-w.w)<.01);w.w=WIDTHS[(j+1)%WIDTHS.length];layout()} }
+  else if(/^Digit[1-5]$/.test(code)){ const n=+code.slice(5); if(e.shiftKey){const w=cur(); if(w&&n!==S.ws){o.splice(i,1);S.focus[S.ws]=o[Math.max(0,i-1)];w.ws=n;S.order[n].push(w.id);S.focus[n]=w.id;layout();notify('Jendela dipindah','→ workspace '+n)}} else goWs(n); }
+  else if(code==='KeyO') toggleOverview();
+  else if(code==='Comma') openSettings('look');
+  else if(k==='escape') lock();
+  else h=false;
+  if(h) e.preventDefault();
+},true);
+window.addEventListener('resize',layout);
+
+/* ---------- app inits ---------- */
+const INIT={};
+
+/* terminal */
+function promptHTML(){
+  const p=[];
+  if(S.op) p.push(`<span class="pchip">${S.theme==='redacted'?'OP/'+esc(S.op):' op:'+esc(S.op)+' '}</span>`);
+  if(S.vpn) p.push(`<span class="c-net">tun0 ${S.vpnIp}</span>`);
+  if(S.target) p.push(`<span class="c-mut">tgt</span> <span class="tgt">${esc(S.target)}</span>`);
+  p.push(`<span>~/ops/${esc(S.op||'scratch')}</span>`);
+  return p.join(' ');
+}
+INIT.terminal=(w,o)=>{
+  w.title='terminal';
+  w.body.innerHTML=`<div class="tout"></div><div class="tl tp"></div><div class="tin"><span class="pc"></span><input spellcheck="false" autocomplete="off"></div>`;
+  w.out=w.body.querySelector('.tout'); w.input=w.body.querySelector('input'); w.hist=[]; w.hi=0;
+  w.refresh=()=>{w.body.querySelector('.tp').innerHTML=promptHTML(); w.body.querySelector('.pc').textContent=THEMES[S.theme].prompt;};
+  w.refresh();
+  w.body.onclick=()=>{ if(!getSelection().toString()) w.input.focus(); };
+  w.input.onkeydown=e=>{
+    if(e.altKey) return;
+    if(e.key==='Enter'){const v=w.input.value;w.input.value='';w.hist.push(v);w.hi=w.hist.length;run(w,v);}
+    else if(e.key==='ArrowUp'){w.hi=Math.max(0,w.hi-1);w.input.value=w.hist[w.hi]||'';e.preventDefault()}
+    else if(e.key==='ArrowDown'){w.hi=Math.min(w.hist.length,w.hi+1);w.input.value=w.hist[w.hi]||''}
+    else if(e.key==='l'&&e.ctrlKey){w.out.innerHTML='';e.preventDefault()}
+  };
+  (o.boot||['fastfetch']).forEach(c=>run(w,c,true));
+};
+function out(w,html){const d=document.createElement('div');d.className='tl';d.innerHTML=html;w.out.appendChild(d);w.body.scrollTop=w.body.scrollHeight;}
+function stream(w,lines,ms=120,done){let i=0;w.busy=true;const t=setInterval(()=>{if(i>=lines.length||!S.wins[w.id]){clearInterval(t);w.busy=false;done&&done();return}out(w,lines[i++])},ms)}
+function run(w,raw,silent){
+  out(w,`${promptHTML()}\n<span class="pc">${THEMES[S.theme].prompt}</span> ${esc(raw)}`);
+  const [c,...a]=raw.trim().split(/\s+/); const T=S.target||'<target>';
+  if(!c) return;
+  const C={
+    help:()=>out(w,`<span class="c-b">perintah</span>\n  target [ip|-c]   set/lihat target      op [nama]     set engagement\n  nmap [host]      scan port             ffuf          brute direktori\n  nc -lvnp 4444    listener              ip a          interface\n  vpn up|down      toggle tun0           theme recon|redacted\n  fastfetch  ls  cat notes.md  whoami  history  clear  exit`),
+    clear:()=>{w.out.innerHTML=''},
+    whoami:()=>out(w,'operator'),
+    id:()=>out(w,'uid=1000(operator) gid=1000(operator) groups=1000(operator),10(wheel)'),
+    ls:()=>out(w,`<span class="c-net">scans/</span>  <span class="c-net">loot/</span>  <span class="c-net">www/</span>  exploit.py  notes.md  <span class="c-ok">linpeas.sh</span>`),
+    pwd:()=>out(w,'/home/operator/ops/'+(S.op||'scratch')),
+    history:()=>out(w,w.hist.map((h,i)=>`  ${String(i+1).padStart(3)}  ${esc(h)}`).join('\n')||'  (kosong)'),
+    exit:()=>closeWin(w.id),
+    sudo:()=>out(w,'<span class="c-warn">[sudo] password for operator:</span> <span class="c-dim">(mockup: tidak ada sudo di sini)</span>'),
+    'cat':()=>out(w,a[0]==='notes.md'?S.findings.map(f=>`- [${f.s}] ${esc(f.t)}`).join('\n'):`cat: ${esc(a[0]||'')}: No such file or directory`),
+    ip:()=>out(w,`1: lo        <span class="c-mut">127.0.0.1/8</span>\n2: wlan0     <span class="c-mut">192.168.1.23/24</span>${S.vpn?`\n3: <span class="c-net">tun0      ${S.vpnIp}/23</span>`:''}`),
+    target:()=>{ if(a[0]==='-c'){S.target='';S.op=S.op} else if(a[0]) S.target=a[0]; syncUI(); out(w,`op     ${esc(S.op||'-')}\ntarget ${esc(S.target||'-')}`) },
+    op:()=>{ if(a[0]) S.op=a[0]; syncUI(); out(w,'op '+esc(S.op||'-')) },
+    theme:()=>{ if(THEMES[a[0]]) setTheme(a[0]); else out(w,'pakai: theme recon|redacted') },
+    vpn:()=>{ const want=a[0]!=='down'; if(S.vpn!==want) toggle('vpn'); out(w,S.vpn?'<span class="c-ok">tun0 up</span> '+S.vpnIp:'<span class="c-bad">tun0 down</span>') },
+    fastfetch:()=>{const L=S.theme==='redacted'?[' █▀█ █▀▀ █▀▄ ▄▀█ █▀▀ ▀█▀ █▀▀ █▀▄',' █▀▄ ██▄ █▄▀ █▀█ █▄▄  █  ██▄ █▄▀',' eyes only · do not distribute']:[' ┌─┐┌─┐┌─┐┌─┐┌┐┌',' ├┬┘├┤ │  │ ││││',' ┴└─└─┘└─┘└─┘┘└┘',' ── field ops ──'];
+      const I=[['','<span class="pc">operator</span><span class="c-dim">@</span>recon'],['os','Fedora Linux 44'],['wm','niri 26.04 (Wayland)'],['shell','fish'],['op',esc(S.op||'-')],['target',S.target?`<span class="tgt">${esc(S.target)}</span>`:'-'],['vpn',S.vpn?`<span class="c-net">tun0 ${S.vpnIp}</span>`:'<span class="c-bad">down</span>']];
+      const pad=S.theme==='redacted'?36:20;
+      out(w,I.map((r,i)=>`<span class="pc">${(L[i]||'').padEnd(pad)}</span>${r[0]?`<span class="c-mut">${r[0].padEnd(8)}</span>`:''}${r[1]}`).join('\n'))},
+    neofetch:()=>C.fastfetch(),
+    nmap:()=>{ const h=a.filter(x=>!x.startsWith('-')).pop()||T; if(!S.vpn&&/^10\./.test(h)){stream(w,['Starting Nmap 7.95','<span class="c-warn">Note: Host seems down. Try -Pn</span>','<span class="c-mut">Nmap done: 1 IP address (0 hosts up)</span>'],250);notify('nmap: host down','VPN mati: tun0 tidak tersambung',true);return}
+      stream(w,['<span class="c-mut">Starting Nmap 7.95 ( https://nmap.org )</span>',`<span class="c-mut">Nmap scan report for</span> ${esc(h)}`,'<span class="c-b">PORT     STATE    SERVICE  VERSION</span>','22/tcp   <span class="c-ok">open</span>     ssh      OpenSSH 8.2p1 Ubuntu','80/tcp   <span class="c-ok">open</span>     http     Apache httpd 2.4.41','<span class="c-dim">|_http-title: Sea - Home</span>','8080/tcp <span class="c-warn">filtered</span> http-proxy','<span class="c-mut">Nmap done: 1 IP address (1 host up) scanned in 31.08 s</span>'],260,()=>notify('nmap selesai',`${h} · 2 open, 1 filtered`)) },
+    ffuf:()=>stream(w,[`<span class="c-mut">:: URL      http://${esc(T)}/FUZZ</span>`,'<span class="c-mut">:: Wordlist raft-medium-directories.txt</span>','<span class="c-ok">themes</span>      <span class="c-mut">[Status: 301, Size: 230]</span>','<span class="c-ok">data</span>        <span class="c-mut">[Status: 301, Size: 228]</span>','<span class="c-ok">plugins</span>     <span class="c-mut">[Status: 301, Size: 231]</span>','<span class="c-warn">messages</span>    <span class="c-mut">[Status: 403, Size: 199]</span>','<span class="c-mut">:: Progress: [30000/30000] :: 412 req/sec</span>'],200),
+    gobuster:()=>C.ffuf(),
+    nc:()=>{ const p=a.find(x=>/^\d+$/.test(x))||'4444'; out(w,`<span class="c-mut">listening on [any] ${p} ...</span>`); w.title='listener :'+p; layout();
+      setTimeout(()=>{ if(!S.wins[w.id]) return; out(w,`<span class="c-ok">connect to [${S.vpnIp}] from (UNKNOWN) [${esc(T)}] 51642</span>\n<span class="c-warn">www-data</span>@sea:/var/www$ <span class="c-dim">(shell mockup)</span>`); w.el.classList.add('urgent'); setTimeout(()=>w.el.classList.remove('urgent'),2500); notify('● shell caught',`nc ${S.vpnIp}:${p} ← ${T}`,true); },2600) },
+  };
+  (C[c]||(()=>out(w,`fish: Unknown command: <span class="c-bad">${esc(c)}</span>  <span class="c-dim">(coba: help)</span>`)))();
+}
+
+/* notes */
+INIT.notes=w=>{
+  w.title='findings.md';
+  w.refresh=()=>{
+    w.body.innerHTML=`<div class="notes"><h3># ${esc(S.op||'engagement')}: findings</h3>${S.findings.map((f,i)=>`<div class="frow"><span class="sev ${f.s}">${f.s}</span><span class="t">${esc(f.t)}</span><button data-del="${i}" title="hapus">✕</button></div>`).join('')}
+    <form class="addf"><input class="field" name="t" placeholder="temuan baru…" style="flex:1;min-width:140px"><select class="field" name="s"><option>CRIT</option><option selected>HIGH</option><option>MED</option><option>LOW</option></select><button class="btn pri">Tambah</button></form></div>`;
+    w.input=w.body.querySelector('input');
+    w.body.querySelector('form').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const t=f.get('t').trim();if(!t)return;S.findings.push({t,s:f.get('s')});w.refresh();w.input.focus();if(f.get('s')==='CRIT')notify('Temuan CRIT ditambahkan',t,true)};
+    w.body.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.findings.splice(+b.dataset.del,1);w.refresh()});
+  };
+  w.refresh();
+};
+
+/* proxy */
+const REQS=[['GET','/','200','12.4k'],['GET','/themes/bike/css/style.css','200','3.1k'],['POST','/contact.php','200','1.2k'],['GET','/data/database.js','403','199'],['GET','/messages/','403','199'],['POST','/index.php?page=loginURL','302','0'],['GET','/themes/revshell/rev.php','200','0']];
+INIT.proxy=w=>{
+  w.title='proxy · sea.htb'; let sel=2;
+  w.refresh=()=>{
+    const r=REQS[sel], T=S.target||'sea.htb';
+    w.body.innerHTML=`<table class="ptable"><tr><th>#</th><th>metode</th><th>host</th><th>path</th><th>status</th><th>size</th></tr>${REQS.map((q,i)=>`<tr class="r ${i===sel?'sel':''}" data-i="${i}"><td class="c-dim">${i+1}</td><td>${q[0]}</td><td class="c-mut">${esc(T)}</td><td>${q[1]}</td><td class="${q[2]>=400?'c-bad':q[2]>=300?'c-warn':'c-ok'}">${q[2]}</td><td class="c-mut">${q[3]}</td></tr>`).join('')}</table>
+    <div class="pdetail"><b>${r[0]} ${r[1]} HTTP/1.1</b>\nHost: ${esc(T)}\nUser-Agent: Mozilla/5.0 (X11; Linux x86_64)\n${r[0]==='POST'?'Content-Type: application/x-www-form-urlencoded\n\nname=test&email=a%40a.htb&website=http://'+S.vpnIp+'/xss.js':''}\n\n<b>HTTP/1.1 ${r[2]}</b>  <span class="c-mut">${r[3]}</span></div>`;
+    w.body.querySelectorAll('tr.r').forEach(t=>t.onclick=()=>{sel=+t.dataset.i;w.refresh()});
+  };
+  w.refresh();
+};
+
+/* monitor */
+INIT.monitor=w=>{
+  w.title='monitor'; const hist=Array(40).fill(0).map(()=>Math.random()*40+5);
+  const P=[['nmap',18],['ffuf',12],['ghostty',4],['niri',3],['firefox',9],['nc',0.1]];
+  w.refresh=()=>{
+    hist.push(Math.random()*60+10);hist.shift();
+    const cores=[0,1,2,3].map(()=>Math.round(Math.random()*80+5));
+    w.body.innerHTML=`<div class="mon"><div class="c-mut">jaringan tun0 · rx</div><div class="spark">${hist.map(v=>`<i style="height:${v}%"></i>`).join('')}</div>
+    ${cores.map((c,i)=>`<div class="meter"><span class="c-mut">cpu${i}</span><div class="track"><div class="fill ${c>70?'w':''}" style="width:${c}%"></div></div><span>${c}%</span></div>`).join('')}
+    <div class="meter"><span class="c-mut">mem</span><div class="track"><div class="fill" style="width:${mem/30.7*100}%"></div></div><span>${mem.toFixed(1)}G</span></div>
+    <table class="proc"><tr><th>proses</th><th>cpu</th><th>pid</th></tr>${P.map((p,i)=>`<tr><td>${p[0]}</td><td>${(p[1]*(.6+Math.random()*.8)).toFixed(1)}%</td><td class="c-dim">${4100+i*37}</td></tr>`).join('')}</table></div>`;
+  };
+  w.refresh(); w.timer=setInterval(()=>{if(S.ws===w.ws)w.refresh()},1500);
+};
+
+/* settings */
+const SPAGES=[['look','Tampilan'],['layout','Layout'],['op','Engagement'],['net','Jaringan'],['keys','Shortcut'],['about','Tentang']];
+function openSettings(page){
+  S.setPage=page;
+  const ex=Object.values(S.wins).find(w=>w.app==='settings');
+  if(ex){ if(ex.ws!==S.ws) goWs(ex.ws); focusWin(ex.id); ex.refresh(); }
+  else openApp('settings');
+}
+const sw=(k,on)=>`<button class="sw ${on?'on':''}" data-sw="${k}" aria-pressed="${on}"></button>`;
+INIT.settings=w=>{
+  w.title='setelan';
+  w.refresh=()=>{
+    const p=S.setPage; let h='';
+    if(p==='look') h=`<h2>Tampilan</h2><p class="sub">Pilih arah desain. Layout ikut default tema, bisa diubah di tab Layout.</p>
+      <div class="themes">${['recon','redacted'].map(t=>{const R=t==='recon';return `<button class="tcard ${S.theme===t?'on':''}" data-theme-pick="${t}">
+        <div class="pv" style="background:${R?'#0A0C0B':'#141110'}"><i style="left:8px;top:8px;right:8px;height:6px;background:${R?'#1B211E':'#26201D'}"></i><i style="left:8px;top:20px;width:58%;bottom:10px;border:${R?1:2}px solid ${R?'#B8F35A':'#E5322D'};border-radius:${R?3:0}px"></i><i style="right:8px;top:20px;width:32%;bottom:10px;border:1px solid ${R?'#2A332E':'#3A322D'};border-radius:${R?3:0}px"></i></div>
+        <div class="nm" style="background:${R?'#121614':'#1C1816'};color:${R?'#D7DED9':'#E8E2D6'}">${THEMES[t].name}<small>${R?'konsol operasi · lime':'berkas rahasia · merah'}</small></div></button>`}).join('')}</div>
+      <div class="srow"><label>Opasitas terminal<small>window-rule ghostty/kitty</small></label><input type="range" min="70" max="100" value="${Math.round(S.topacity*100)}" data-rng="topacity"><span class="val">${Math.round(S.topacity*100)}%</span></div>
+      <div class="srow"><label>Animasi<small>spring niri, tanpa overshoot</small></label>${sw('anim',S.anim)}</div>`;
+    if(p==='layout') h=`<h2>Layout</h2><p class="sub">Nilai ini sama dengan blok <code>layout {}</code> di niri.</p>
+      <div class="srow"><label>Gaps<small>layout.gaps</small></label><input type="range" min="0" max="24" value="${S.gap}" data-rng="gap"><span class="val">${S.gap}px</span></div>
+      <div class="srow"><label>Radius sudut<small>geometry-corner-radius</small></label><input type="range" min="0" max="16" value="${S.radius}" data-rng="radius"><span class="val">${S.radius}px</span></div>
+      <div class="srow"><label>Focus ring<small>focus-ring.width</small></label><input type="range" min="0" max="4" value="${S.ring}" data-rng="ring"><span class="val">${S.ring}px</span></div>
+      <div class="srow"><label>Posisi bar</label><div class="seg2"><button class="${S.bar==='top'?'on':''}" data-bar="top">atas</button><button class="${S.bar==='bottom'?'on':''}" data-bar="bottom">bawah</button></div></div>`;
+    if(p==='op') h=`<h2>Engagement</h2><p class="sub">Ditulis ke ~/.cache/recon, lalu dibaca bar, prompt, dan fastfetch.</p>
+      <div class="srow"><label>Nama operasi<small>target -e &lt;nama&gt;</small></label><input class="field" data-in="op" value="${esc(S.op)}" placeholder="htb-sea"></div>
+      <div class="srow"><label>Target<small>IP atau host</small></label><input class="field" data-in="target" value="${esc(S.target)}" placeholder="10.10.11.28"></div>
+      <div class="srow"><label>Rekam sesi<small>asciinema ke folder operasi</small></label>${sw('rec',S.rec)}</div>
+      <div class="srow"><label>Bersihkan konteks<small>target -c</small></label><button class="btn" data-clear>Bersihkan</button></div>`;
+    if(p==='net') h=`<h2>Jaringan</h2><p class="sub">Status VPN dan OPSEC.</p>
+      <div class="srow"><label>VPN (tun0)<small>${S.vpn?S.vpnIp:'terputus'}</small></label>${sw('vpn',S.vpn)}</div>
+      <div class="srow"><label>OPSEC screencast<small>block-out-from "screencast" untuk password manager</small></label>${sw('opsec',S.opsec)}</div>
+      <div class="srow"><label>Jangan ganggu<small>tahan toast, tetap simpan di riwayat</small></label>${sw('dnd',S.dnd)}</div>`;
+    if(p==='keys') h=`<h2>Shortcut</h2><p class="sub">Di mockup memakai Alt; di niri pakai Mod (Super).</p><table class="kbtable">${$('#kbt').innerHTML}</table>`;
+    if(p==='about') h=`<h2>Tentang</h2><p class="sub">Prototipe interaktif rice pentester untuk niri.</p>
+      <div class="srow"><label>Compositor</label><span>niri 26.04</span></div><div class="srow"><label>Tema aktif</label><span>${THEMES[S.theme].name}</span></div>
+      <div class="srow"><label>Font</label><span>JetBrains Mono 11</span></div><div class="srow"><label>File config</label><span class="k">niri/${S.theme}.kdl</span></div>`;
+    w.body.innerHTML=`<div class="set"><nav class="snav">${SPAGES.map(([k,n])=>`<button class="${k===p?'on':''}" data-pg="${k}">${n}</button>`).join('')}</nav><div class="spage">${h}</div></div>`;
+    w.body.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{S.setPage=b.dataset.pg;w.refresh()});
+    w.body.querySelectorAll('[data-theme-pick]').forEach(b=>b.onclick=()=>setTheme(b.dataset.themePick));
+    w.body.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{const k=b.dataset.sw; if(['vpn','rec','opsec','dnd'].includes(k)) toggle(k); else {S[k]=!S[k];syncUI()}});
+    w.body.querySelectorAll('[data-rng]').forEach(r=>r.oninput=()=>{const k=r.dataset.rng;S[k]=k==='topacity'?r.value/100:+r.value;r.nextElementSibling.textContent=r.value+(k==='topacity'?'%':'px');syncUI()});
+    w.body.querySelectorAll('[data-bar]').forEach(b=>b.onclick=()=>{S.bar=b.dataset.bar;syncUI()});
+    w.body.querySelectorAll('[data-in]').forEach(i=>i.onchange=()=>{S[i.dataset.in]=i.value.trim();syncUI();notify('Konteks diperbarui',`op ${S.op||'-'} · target ${S.target||'-'}`)});
+    const cl=w.body.querySelector('[data-clear]'); if(cl) cl.onclick=()=>{S.op='';S.target='';syncUI()};
+    w.input=null;
+  };
+  w.refresh();
+};
+
+/* ---------- boot ---------- */
+Object.assign(S,{gap:8,radius:4,ring:1,bar:'top',topacity:.96});
+syncUI();
+openApp('terminal',1,{w:2/3,boot:['fastfetch']});
+openApp('notes',1,{w:1/3});
+S.focus[1]=S.order[1][0];
+openApp('proxy',2,{w:2/3});
+openApp('terminal',2,{w:1/3,boot:['help']});
+openApp('monitor',3,{w:1/2});
+layout(); renderNotifs(); tick(); sysTick();
+focusInner(cur());
+setTimeout(()=>notify('Selamat datang','Alt+D launcher · Alt+O overview · ? shortcut · coba ketik "help" di terminal'),400);
+</script>
+</body>
+</html>
