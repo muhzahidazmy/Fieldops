@@ -8,6 +8,7 @@
 ![Quickshell](https://img.shields.io/badge/shell-Quickshell-B8F35A?style=flat-square&labelColor=0A0C0B)
 ![Wayland](https://img.shields.io/badge/Wayland-only-5CE1E6?style=flat-square&labelColor=0A0C0B)
 ![Fedora | Arch](https://img.shields.io/badge/distro-Fedora%20%7C%20Arch-FFB020?style=flat-square&labelColor=0A0C0B)
+![MIT License](https://img.shields.io/badge/license-MIT-D7DED9?style=flat-square&labelColor=0A0C0B)
 
 <a href="docs/demo.mp4"><img src="docs/demo.webp" alt="Fieldops demo: set a target, a reverse shell lands, Jaga catches and records it, theme switch" width="100%"></a>
 
@@ -291,6 +292,12 @@ See [`recon-memd/README.md`](recon-memd/README.md) for details.
 | Lock screen rejects your password | Make sure `/etc/pam.d/swaylock` exists (install `swaylock`). The fallback lock is `Mod+Ctrl+Alt+L`. |
 | Jaga can't attach to a process | Another debugger already traces it, it belongs to another user, or `ptrace_scope` > 0. Use **Capture packets (root)** instead. |
 | `target: command not found` | Add `~/.local/bin` to your `PATH`. |
+
+## License
+
+Fieldops is released under the [MIT License](LICENSE).
+
+Bundled third-party parts keep their own licenses: the login screen code from DankMaterialShell (MIT, [`quickshell/recon-login/LICENSE.dms`](quickshell/recon-login/LICENSE.dms)) and the fonts in `quickshell/recon-login/` (SIL OFL / Apache 2.0, license files next to each font).
 
 ## Credits
 
